@@ -1,0 +1,13 @@
+formal_id,corrected_response_category_count,corrected_response_category_band,corrected_estimator,correction_type,correction_rationale,decision_date
+WOS0057,3,le4,,response_category,TRS-EN target items are rated on a 3-point scale; alignment stays ordinal_estimator_fixed_cutoff.,2026-05-25
+WOS0071,4,le4,,response_category,Main CFA target SSIS-RS social skills domain uses a 4-point response format; alignment stays ordinal_estimator_fixed_cutoff.,2026-05-25
+WOS0076,4,le4,,response_category,SIGS-2 Home Rating Scale target items use a 4-point response format; alignment stays ordinal_estimator_fixed_cutoff.,2026-05-25
+WOS0082,4,le4,,response_category,SAED-3 RS items use a 4-point response format; alignment stays ordinal_estimator_fixed_cutoff.,2026-05-25
+WOS0087,4,le4,,response_category,ISP-SS items use a 4-point response format; alignment stays ordinal_estimator_fixed_cutoff.,2026-05-25
+WOS0097,5,five,DWLS,response_category_and_estimator,"IMPRESS-C items use a 5-point scale, and CFA uses diagonally weighted least squares; alignment stays ordinal_estimator_fixed_cutoff.",2026-05-25
+WOS0101,5,five,,response_category,PIMRS items use a 5-point scale; WLSMV is used for categorical item responses; alignment stays ordinal_estimator_fixed_cutoff.,2026-05-25
+WOS0223,5,five,,response_category,The relevant scale uses a 5-point response format; WLSMV is used due to categorical scoring; alignment stays ordinal_estimator_fixed_cutoff.,2026-05-25
+WOS0243,3,le4,,response_category,SDQ items use a 3-point response format; WLSMV is used for ordinal-level data; alignment stays ordinal_estimator_fixed_cutoff.,2026-05-25
+WOS0270,7,ge6,,response_category,LTiLE uses a 7-point ordinal response scale; alignment stays ordinal_estimator_fixed_cutoff because cutoff remains fixed .90/.08 logic.,2026-05-25
+WOS0278,,,MLR,estimator,"CFA uses robust ML/MLR; ULS belongs to EFA, not the CFA fit-certification model; alignment remains ordinal_estimator_fixed_cutoff due to polychoric/ordinal CFA handling with fixed cutoffs.",2026-05-25
+WOS0293,6,ge6,,response_category,"The target instrument uses a 6-point scale; robust ULS CFA is used, and the Xia & Yang citation does not make the cutoff rule ordinal-specific.",2026-05-25

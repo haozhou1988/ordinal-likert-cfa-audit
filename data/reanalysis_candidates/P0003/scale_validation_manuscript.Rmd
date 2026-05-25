@@ -1,0 +1,1683 @@
+---
+title: "scale_validation_manuscript"
+author: "Author_1"
+date: "9 7 2023"
+output:
+  html_document:
+    df_print: paged
+  word_document: default
+  pdf_document: default
+---
+
+```{r setup, include=FALSE}
+#Installing packages
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+packages=c("psych","tidyverse","dplyr", "papaja", "janitor", "markdown", "httr", "rmarkdown","Routliers", "car", "lmtest", "tidyr", "lubridate", "GPArotation", "purrr", "gt", "corx", "correlation", "gtools", "lavaan", "qgraph", "IsingFit", "psychonetrics", "mgm", "Epi", "bootnet", "intergraph", "igraph", "semPlot", "psychtoolbox", "flextable")
+
+installed_packages <- packages %in% rownames(installed.packages())
+if (any(installed_packages == FALSE)) {
+  install.packages(packages[!installed_packages], repos = "https://cran.r-project.org/")
+}
+
+miss.mach.url= "https://cran.r-project.org/src/contrib/Archive/MissMech/MissMech_1.0.2.tar.gz"
+Miss.Pack=any(rownames(installed.packages()) == "MissMech")
+if (any(Miss.Pack == FALSE)) {
+  install.packages(miss.mach.url, repos=NULL, type="source")
+}
+library(MissMech)
+
+
+invisible(lapply(packages, library, character.only = TRUE))
+```
+
+```{r, echo= FALSE, tidy = FALSE}
+# Write & read data
+#sample1_data_wide_expro %>% saveRDS("./Data/sample1_data_wide_expro.Rds")
+
+sample1_data_wide_expro <- readRDS("./Data/sample1_data_wide_expro.Rds")
+
+#retest_data_wide_expro %>% saveRDS("./Data/retest_data_wide_expro.Rds")
+
+retest_data_wide_expro <- readRDS("./Data/retest_data_wide_expro.Rds")
+
+#sample2_data_wide_expro %>% saveRDS("./Data/sample2_data_wide_expro.Rds")
+
+sample2_data_wide_expro <- readRDS("./Data/sample2_data_wide_expro.Rds")
+
+```
+
+```{r basic recoding and scoring}
+#Renaming taught subjects
+sample1_data_wide_expro <- sample1_data_wide_expro %>%
+  rename("History" = "value_Deseases_psych_1",
+         "Geography" = "value_Deseases_psych_2",
+         "Mathematics" = "value_Deseases_psych_3",
+         "Informatics" = "value_Deseases_psych_4",
+         "Czech langauge" = "value_Deseases_psych_5",
+         "Physical education" = "value_Deseases_psych_6",
+         "Civics" = "value_Deseases_psych_7",
+         "Chemistry" = "value_Deseases_psych_8",
+         "Biology" = "value_Deseases_psych_9",
+         "Physics" = "value_Deseases_psych_10",
+         "Natrual science" = "value_Deseases_psych_11",
+         "Music" = "value_Deseases_psych_12",
+         "Other foreign languages" = "value_Deseases_psych_13",
+         "No_other_subject" = "value_Deseases_psych_14",
+         "Another_subject" = "value_Deseases_psych_other",
+         "Other_subjects" = "value_Deseases_psych")
+
+sample2_data_wide_expro <- sample2_data_wide_expro %>%
+  rename("History" = "value_Courses_1",
+         "Geography" = "value_Courses_2",
+         "Mathematics" = "value_Courses_3",
+         "Informatics" = "value_Courses_4",
+         "Czech langauge" = "value_Courses_5",
+         "Physical education" = "value_Courses_6",
+         "Civics" = "value_Courses_7",
+         "Chemistry" = "value_Courses_8",
+         "Biology" = "value_Courses_9",
+         "Physics" = "value_Courses_10",
+         "Natrual science" = "value_Courses_11",
+         "Music" = "value_Courses_12",
+         "Other foreign languages" = "value_Courses_13",
+         "No_other_subject" = "value_Courses_14",
+         "Another_subject" = "value_Courses_other",
+         "Other_subjects" = "value_Courses")
+
+#Renaming used applications
+sample1_data_wide_expro <- sample1_data_wide_expro %>%
+  rename("Kahoot!" = "value_have_used_1",
+         "Quizlet" = "value_have_used_2",
+         "Duolingo" = "value_have_used_3",
+         "Quizizz" = "value_have_used_4",
+         "Gimkit" = "value_have_used_5",
+         "Memrise" = "value_have_used_6",
+         "Plickers" = "value_have_used_7",
+         "Wordwall" = "value_have_used_8",
+         "Mentimeter" = "value_have_used_9",
+         "WordBricks" = "value_have_used_10",
+         "Nearpod" = "value_have_used_11",
+         "Skribbl.io" = "value_have_used_12",
+         "Classcraft" = "value_have_used_13",
+         "Socrative" = "value_have_used_14",
+         "Edmodo" = "value_have_used_15",
+         "None" = "value_have_used_16",
+         "Another_application" = "value_have_used_other",
+         "Other_applications" = "value_have_used")
+
+sample2_data_wide_expro <- sample2_data_wide_expro %>%
+  rename("Kahoot!" = "value_have_used_1",
+         "Quizlet" = "value_have_used_2",
+         "Duolingo" = "value_have_used_3",
+         "Quizizz" = "value_have_used_4",
+         "Gimkit" = "value_have_used_5",
+         "Memrise" = "value_have_used_6",
+         "Plickers" = "value_have_used_7",
+         "Wordwall" = "value_have_used_8",
+         "Mentimeter" = "value_have_used_9",
+         "WordBricks" = "value_have_used_10",
+         "Nearpod" = "value_have_used_11",
+         "Skribbl.io" = "value_have_used_12",
+         "Classcraft" = "value_have_used_13",
+         "Socrative" = "value_have_used_14",
+         "Edmodo" = "value_have_used_15",
+         "None" = "value_have_used_16",
+         "Another_application" = "value_have_used_other",
+         "Other_applications" = "value_have_used")
+
+#Renaming taught subjects
+retest_data_wide_expro <- retest_data_wide_expro %>%
+  rename("History" = "value_Deseases_psych_1",
+         "Geography" = "value_Deseases_psych_2",
+         "Mathematics" = "value_Deseases_psych_3",
+         "Informatics" = "value_Deseases_psych_4",
+         "Czech langauge" = "value_Deseases_psych_5",
+         "Physical education" = "value_Deseases_psych_6",
+         "Civics" = "value_Deseases_psych_7",
+         "Chemistry" = "value_Deseases_psych_8",
+         "Biology" = "value_Deseases_psych_9",
+         "Physics" = "value_Deseases_psych_10",
+         "Natrual science" = "value_Deseases_psych_11",
+         "Other foreign languages" = "value_Deseases_psych_13",
+         "No_other_subject" = "value_Deseases_psych_14",
+         "Another_subject" = "value_Deseases_psych_other",
+         "Other_subjects" = "value_Deseases_psych")
+
+#Reformatting data into numeric    
+  sample1_data_wide_expro <- sample1_data_wide_expro %>%
+    mutate(across(starts_with(c("value_ETGSPS_", "value_FLCAS_","value_PSM_", "value_TMLAQ_", "value_TDC_", "value_School_support_questionnaire_")), ~as.numeric(.)),
+           )
+  
+  sample2_data_wide_expro <- sample2_data_wide_expro %>%
+    mutate(across(starts_with(c("value_ETGSPS_", "value_FLCAS_","value_PSM_", "value_TMLAQ_", "value_TDC_", "value_School_support_questionnaire_")), ~as.numeric(.)),
+           )
+
+#recoding reversed items for FLCAS
+sample1_data_wide_expro <- sample1_data_wide_expro %>%
+   mutate(
+    across(tidyr::starts_with(c("value_FLCAS_2","value_FLCAS_5","value_FLCAS_7", "value_FLCAS_10")), ~dplyr::recode(., 
+                                                                       "1"= 5,
+                                                                       "2"= 4,
+                                                                       "3"= 3,
+                                                                       "4"= 2,
+                                                                       "5"= 1))
+    
+    )
+
+sample2_data_wide_expro <- sample2_data_wide_expro %>%
+   mutate(
+    across(tidyr::starts_with(c("value_FLCAS_2","value_FLCAS_5","value_FLCAS_7", "value_FLCAS_10")), ~dplyr::recode(., 
+                                                                       "1"= 5,
+                                                                       "2"= 4,
+                                                                       "3"= 3,
+                                                                       "4"= 2,
+                                                                       "5"= 1))
+    
+    )
+
+#recoding reversed items for PSM
+sample1_data_wide_expro <- sample1_data_wide_expro %>%
+   mutate(
+    across(tidyr::starts_with(c("value_PSM_5","value_PSM_6")), ~dplyr::recode(., 
+                                                                       "1"= 5,
+                                                                       "2"= 4,
+                                                                       "3"= 3,
+                                                                       "4"= 2,
+                                                                       "5"= 1)))
+sample2_data_wide_expro <- sample2_data_wide_expro %>%
+   mutate(
+    across(tidyr::starts_with(c("value_PSM_5","value_PSM_6")), ~dplyr::recode(., 
+                                                                       "1"= 5,
+                                                                       "2"= 4,
+                                                                       "3"= 3,
+                                                                       "4"= 2,
+                                                                       "5"= 1)))
+```
+
+```{r sample1 data filtering}
+#Filtering low quality respondents based on weight
+sample1_data_wide_expro$value_vaha1 <- as.numeric(sample1_data_wide_expro$value_vaha1)
+sample1_data_wide_expro$value_vaha2 <- as.numeric(sample1_data_wide_expro$value_vaha2)
+sample1_data_wide_expro$weight.diff = (sample1_data_wide_expro$value_vaha1 - sample1_data_wide_expro$value_vaha2)
+sample1_data_wide_expro_good_awhd <- sample1_data_wide_expro %>%
+  filter(weight.diff >= -2 & weight.diff <= 2 | is.na(weight.diff))
+sample1_data_wide_expro_good_awhd <- subset(sample1_data_wide_expro_good_awhd, select = -c(weight.diff))
+
+#Filtering low quality respondents based on height
+sample1_data_wide_expro_good_awhd$value_vyska1 <- as.numeric(sample1_data_wide_expro_good_awhd$value_vyska1)
+sample1_data_wide_expro_good_awhd$value_vyska2 <- as.numeric(sample1_data_wide_expro_good_awhd$value_vyska2)
+sample1_data_wide_expro_good_awhd$height.diff = (sample1_data_wide_expro_good_awhd$value_vyska1 - sample1_data_wide_expro_good_awhd$value_vyska2)
+sample1_data_wide_expro_good_awhd <- sample1_data_wide_expro_good_awhd %>%
+  filter(height.diff >= -2 & height.diff <= 2 | is.na(height.diff))
+sample1_data_wide_expro_good_awhd <- subset(sample1_data_wide_expro_good_awhd, select = -c(height.diff))
+
+#Filtering low quality respondents based on age and year of birth
+sample1_data_wide_expro_good_awhd$value_Age <- as.numeric(sample1_data_wide_expro_good_awhd$value_Age)
+sample1_data_wide_expro_good_awhd$value_rok_narozeni <- as.numeric(sample1_data_wide_expro_good_awhd$value_rok_narozeni)
+sample1_data_wide_expro_good_awhd$value_mesic_narozeni <- as.numeric(sample1_data_wide_expro_good_awhd$value_mesic_narozeni)
+sample1_data_wide_expro_good_awhd <- sample1_data_wide_expro_good_awhd %>%
+  filter((2023 - value_rok_narozeni - value_Age) >= -2 & (2023 - value_rok_narozeni - value_Age) <= 2 | is.na(value_Age) | is.na(value_rok_narozeni))
+
+#Filtering low quality respondents based on questionnaire duration
+sample1_data_wide_expro_good_awhd$value_questionnaire_duration <- as.numeric(sample1_data_wide_expro_good_awhd$value_questionnaire_duration)
+sample1_data_wide_expro_good_awhd <- sample1_data_wide_expro_good_awhd %>%
+  filter(value_questionnaire_duration >= 600 | value_questionnaire_duration == 0 | is.na(value_questionnaire_duration))
+
+#Filtering respondents based on years of teaching practice, country of origin, education, education level, years and frequency of gamification use
+sample1_data_wide_expro_gamification_use  <- sample1_data_wide_expro_good_awhd %>%
+  filter(value_year_use_in_eng > 0)
+sample1_data_wide_expro_gamification_use  <- sample1_data_wide_expro_gamification_use %>%
+  filter(value_frequency_of_use > 0)
+sample1_data_wide_expro_gamification_use  <- sample1_data_wide_expro_gamification_use %>%
+  filter(value_Country == 1)
+sample1_data_wide_expro_gamification_use  <- sample1_data_wide_expro_gamification_use %>%
+  filter(value_Education > 2)
+sample1_data_wide_expro_gamification_use  <- sample1_data_wide_expro_gamification_use %>%
+  filter(value_Education_level_teaching > 2)
+sample1_data_wide_expro_gamification_use  <- sample1_data_wide_expro_gamification_use %>%
+  filter(value_Year_of_teach_eng > 0 | is.na(value_Year_of_teach_eng))
+sample1_data_wide_expro_gamification_use  <- sample1_data_wide_expro_gamification_use %>%
+  filter(value_Year_of_std > 0 | is.na(value_Year_of_std))
+
+#Filtering low quality respondents based on completion and page duration for ETGSPS subscales
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>%
+  filter((duration_ETGSPS_A1_1 + duration_ETGSPS_M_1 + duration_ETGSPS_LO1_1 + duration_ETGSPS_LO2_4 + duration_ETGSPS_A2_20) >= 180)
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>%
+  drop_na(dplyr::starts_with(c("value_ETGSPS_")))
+
+#Calculating total scores and average scores for individual scales
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>% 
+  mutate(FLCAS_sum = rowSums(across(c("value_FLCAS_1", "value_FLCAS_2", "value_FLCAS_3", "value_FLCAS_4", "value_FLCAS_5", "value_FLCAS_6", "value_FLCAS_7", "value_FLCAS_8", "value_FLCAS_9", "value_FLCAS_10", "value_FLCAS_11", "value_FLCAS_12", "value_FLCAS_13", "value_FLCAS_14", "value_FLCAS_15", "value_FLCAS_16", "value_FLCAS_17", "value_FLCAS_18", "value_FLCAS_19", "value_FLCAS_20"))))
+
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>% 
+  mutate(FLCAS_means = rowMeans(across(c("value_FLCAS_1", "value_FLCAS_2", "value_FLCAS_3", "value_FLCAS_4", "value_FLCAS_5", "value_FLCAS_6", "value_FLCAS_7", "value_FLCAS_8", "value_FLCAS_9", "value_FLCAS_10", "value_FLCAS_11", "value_FLCAS_12", "value_FLCAS_13", "value_FLCAS_14", "value_FLCAS_15", "value_FLCAS_16", "value_FLCAS_17", "value_FLCAS_18", "value_FLCAS_19", "value_FLCAS_20"))))
+
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>% 
+  mutate(PSM_sum = rowSums(across(c("value_PSM_1", "value_PSM_2", "value_PSM_3", "value_PSM_4", "value_PSM_5", "value_PSM_6", "value_PSM_7"))))
+
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>% 
+  mutate(PSM_means = rowMeans(across(c("value_PSM_1", "value_PSM_2", "value_PSM_3", "value_PSM_4", "value_PSM_5", "value_PSM_6", "value_PSM_7"))))
+
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>% 
+  mutate(TMLAQ_sum = rowSums(across(c("value_TMLAQ_1", "value_TMLAQ_2", "value_TMLAQ_3", "value_TMLAQ_4", "value_TMLAQ_5", "value_TMLAQ_6"))))
+
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>% 
+  mutate(TMLAQ_means = rowMeans(across(c("value_TMLAQ_1", "value_TMLAQ_2", "value_TMLAQ_3", "value_TMLAQ_4", "value_TMLAQ_5", "value_TMLAQ_6"))))
+
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>% 
+  mutate(TDC_sum = rowSums(across(c("value_TDC_1", "value_TDC_2", "value_TDC_3", "value_TDC_4", "value_TDC_5", "value_TDC_6", "value_TDC_7", "value_TDC_8", "value_TDC_9", "value_TDC_10", "value_TDC_11", "value_TDC_12"))))
+
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>% 
+  mutate(TDC_means = rowMeans(across(c("value_TDC_1", "value_TDC_2", "value_TDC_3", "value_TDC_4", "value_TDC_5", "value_TDC_6", "value_TDC_7", "value_TDC_8", "value_TDC_9", "value_TDC_10", "value_TDC_11", "value_TDC_12"))))
+
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>% 
+  mutate(ETGSPS_M_sum = rowSums(across(c("value_ETGSPS_M_1", "value_ETGSPS_M_2", "value_ETGSPS_M_3", "value_ETGSPS_M_4", "value_ETGSPS_M_5", "value_ETGSPS_M_6", "value_ETGSPS_M_7", "value_ETGSPS_M_8", "value_ETGSPS_M_9", "value_ETGSPS_M_10", "value_ETGSPS_M_11", "value_ETGSPS_M_12", "value_ETGSPS_M_13", "value_ETGSPS_M_14", "value_ETGSPS_M_15", "value_ETGSPS_M_16", "value_ETGSPS_M_17"))))
+
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>% 
+  mutate(ETGSPS_M_means = rowMeans(across(c("value_ETGSPS_M_1", "value_ETGSPS_M_2", "value_ETGSPS_M_3", "value_ETGSPS_M_4", "value_ETGSPS_M_5", "value_ETGSPS_M_6", "value_ETGSPS_M_7", "value_ETGSPS_M_8", "value_ETGSPS_M_9", "value_ETGSPS_M_10", "value_ETGSPS_M_11", "value_ETGSPS_M_12", "value_ETGSPS_M_13", "value_ETGSPS_M_14", "value_ETGSPS_M_15", "value_ETGSPS_M_16", "value_ETGSPS_M_17"))))
+
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>% 
+  mutate(ETGSPS_LO_sum = rowSums(across(c("value_ETGSPS_LO1_1", "value_ETGSPS_LO1_2", "value_ETGSPS_LO1_3", "value_ETGSPS_LO2_4", "value_ETGSPS_LO2_5", "value_ETGSPS_LO2_6", "value_ETGSPS_LO2_7", "value_ETGSPS_LO2_8", "value_ETGSPS_LO2_9", "value_ETGSPS_LO2_10", "value_ETGSPS_LO2_11", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_13", "value_ETGSPS_LO2_14", "value_ETGSPS_LO2_15", "value_ETGSPS_LO2_16"))))
+
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>% 
+  mutate(ETGSPS_LO_means = rowMeans(across(c("value_ETGSPS_LO1_1", "value_ETGSPS_LO1_2", "value_ETGSPS_LO1_3", "value_ETGSPS_LO2_4", "value_ETGSPS_LO2_5", "value_ETGSPS_LO2_6", "value_ETGSPS_LO2_7", "value_ETGSPS_LO2_8", "value_ETGSPS_LO2_9", "value_ETGSPS_LO2_10", "value_ETGSPS_LO2_11", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_13", "value_ETGSPS_LO2_14", "value_ETGSPS_LO2_15", "value_ETGSPS_LO2_16"))))
+
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>% 
+  mutate(ETGSPS_A_sum = rowSums(across(c("value_ETGSPS_A1_1", "value_ETGSPS_A1_2", "value_ETGSPS_A1_3", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_6", "value_ETGSPS_A1_7", "value_ETGSPS_A1_8", "value_ETGSPS_A1_9", "value_ETGSPS_A1_10", "value_ETGSPS_A1_11", "value_ETGSPS_A1_12", "value_ETGSPS_A1_13", "value_ETGSPS_A1_14", "value_ETGSPS_A1_15", "value_ETGSPS_A1_16", "value_ETGSPS_A1_17", "value_ETGSPS_A1_18", "value_ETGSPS_A1_19", "value_ETGSPS_A2_20", "value_ETGSPS_A2_21", "value_ETGSPS_A2_22", "value_ETGSPS_A2_23", "value_ETGSPS_A2_24", "value_ETGSPS_A2_25", "value_ETGSPS_A2_26"))))
+
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>% 
+  mutate(ETGSPS_A_means = rowMeans(across(c("value_ETGSPS_A1_1", "value_ETGSPS_A1_2", "value_ETGSPS_A1_3", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_6", "value_ETGSPS_A1_7", "value_ETGSPS_A1_8", "value_ETGSPS_A1_9", "value_ETGSPS_A1_10", "value_ETGSPS_A1_11", "value_ETGSPS_A1_12", "value_ETGSPS_A1_13", "value_ETGSPS_A1_14", "value_ETGSPS_A1_15", "value_ETGSPS_A1_16", "value_ETGSPS_A1_17", "value_ETGSPS_A1_18", "value_ETGSPS_A1_19", "value_ETGSPS_A2_20", "value_ETGSPS_A2_21", "value_ETGSPS_A2_22", "value_ETGSPS_A2_23", "value_ETGSPS_A2_24", "value_ETGSPS_A2_25", "value_ETGSPS_A2_26"))))
+
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>% 
+  mutate(School_support_sum = rowSums(across(c("value_School_support_questionnaire_1", "value_School_support_questionnaire_2", "value_School_support_questionnaire_3", "value_School_support_questionnaire_4", "value_School_support_questionnaire_5", "value_School_support_questionnaire_6"))))
+
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>% 
+  mutate(School_support_means = rowMeans(across(c("value_School_support_questionnaire_1", "value_School_support_questionnaire_2", "value_School_support_questionnaire_3", "value_School_support_questionnaire_4", "value_School_support_questionnaire_5", "value_School_support_questionnaire_6"))))
+
+#Calculating standard deviations and total standard deviation sums for individual scales
+sample1_data_wide_expro_gamification_use <-  sample1_data_wide_expro_gamification_use %>% 
+  mutate(
+        std_FLCAS_dev = pmap_dbl(list(value_FLCAS_1, value_FLCAS_2, value_FLCAS_3, value_FLCAS_4, value_FLCAS_5, value_FLCAS_6, value_FLCAS_7, 
+                               value_FLCAS_8, value_FLCAS_9, value_FLCAS_10, value_FLCAS_11, value_FLCAS_12, value_FLCAS_13, value_FLCAS_14, 
+                               value_FLCAS_15, value_FLCAS_16, value_FLCAS_17, value_FLCAS_18, value_FLCAS_19, value_FLCAS_20), ~sd(c(...))),
+        std_School_support_dev = pmap_dbl(list(value_School_support_questionnaire_1, value_School_support_questionnaire_2, value_School_support_questionnaire_3, value_School_support_questionnaire_4, value_School_support_questionnaire_5, value_School_support_questionnaire_6), ~sd(c(...))),
+       std_PSM_dev = pmap_dbl(list(value_PSM_1, value_PSM_2, value_PSM_3, value_PSM_4, value_PSM_5, value_PSM_6, value_PSM_7), ~ sd(c(...))),
+       std_TMLAQ_dev = pmap_dbl(list(value_TMLAQ_1, value_TMLAQ_2, value_TMLAQ_3, value_TMLAQ_4, value_TMLAQ_5, value_TMLAQ_6), ~ sd(c(...))),
+       std_TDC_dev = pmap_dbl(list(value_TDC_1, value_TDC_2, value_TDC_3, value_TDC_4, value_TDC_5, value_TDC_6, value_TDC_7, 
+                               value_TDC_8, value_TDC_9, value_TDC_10, value_TDC_11, value_TDC_12), ~sd(c(...))),
+       std_ETGSPS_M_dev = pmap_dbl(list(value_ETGSPS_M_1, value_ETGSPS_M_2, value_ETGSPS_M_3, value_ETGSPS_M_4, value_ETGSPS_M_5, value_ETGSPS_M_6, value_ETGSPS_M_7, value_ETGSPS_M_8, value_ETGSPS_M_9, value_ETGSPS_M_10, value_ETGSPS_M_11, value_ETGSPS_M_12, value_ETGSPS_M_13, value_ETGSPS_M_14, value_ETGSPS_M_15, value_ETGSPS_M_16, value_ETGSPS_M_17), ~sd(c(...))),
+       std_ETGSPS_LO_dev =  pmap_dbl(list(value_ETGSPS_LO1_1, value_ETGSPS_LO1_2, value_ETGSPS_LO1_3, value_ETGSPS_LO2_4, value_ETGSPS_LO2_5, value_ETGSPS_LO2_6, value_ETGSPS_LO2_7, value_ETGSPS_LO2_8, value_ETGSPS_LO2_9, value_ETGSPS_LO2_10, value_ETGSPS_LO2_11, value_ETGSPS_LO2_12, value_ETGSPS_LO2_13, value_ETGSPS_LO2_14, value_ETGSPS_LO2_15, value_ETGSPS_LO2_16), ~sd(c(...))),
+       std_ETGSPS_A_dev = pmap_dbl(list(value_ETGSPS_A1_1, value_ETGSPS_A1_2, value_ETGSPS_A1_3, value_ETGSPS_A1_4, value_ETGSPS_A1_5, value_ETGSPS_A1_6, value_ETGSPS_A1_7, value_ETGSPS_A1_8, value_ETGSPS_A1_9, value_ETGSPS_A1_10, value_ETGSPS_A1_11, value_ETGSPS_A1_12, value_ETGSPS_A1_13, value_ETGSPS_A1_14, value_ETGSPS_A1_15, value_ETGSPS_A1_16, value_ETGSPS_A1_17, value_ETGSPS_A1_18, value_ETGSPS_A1_19, value_ETGSPS_A2_20, value_ETGSPS_A2_21, value_ETGSPS_A2_22, value_ETGSPS_A2_23, value_ETGSPS_A2_24, value_ETGSPS_A2_25, value_ETGSPS_A2_26), ~sd(c(...)))
+       ) 
+
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>% 
+  mutate(null_std = rowSums(select(., starts_with('std_')) == '0', na.rm = TRUE))
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>%
+  filter(null_std < 3)
+```
+
+```{r sample2 data filtering}
+#Filtering low quality respondents based on weight
+sample2_data_wide_expro$value_vaha1 <- as.numeric(sample2_data_wide_expro$value_vaha1)
+sample2_data_wide_expro$value_vaha2 <- as.numeric(sample2_data_wide_expro$value_vaha2)
+sample2_data_wide_expro$weight.diff = (sample2_data_wide_expro$value_vaha1 - sample2_data_wide_expro$value_vaha2)
+sample2_data_wide_expro_good_awhd <- sample2_data_wide_expro %>%
+  filter(weight.diff >= -2 & weight.diff <= 2 | is.na(weight.diff))
+sample2_data_wide_expro_good_awhd <- subset(sample2_data_wide_expro_good_awhd, select = -c(weight.diff))
+
+#Filtering low quality respondents based on height
+sample2_data_wide_expro_good_awhd$value_vyska1 <- as.numeric(sample2_data_wide_expro_good_awhd$value_vyska1)
+sample2_data_wide_expro_good_awhd$value_vyska2 <- as.numeric(sample2_data_wide_expro_good_awhd$value_vyska2)
+sample2_data_wide_expro_good_awhd$height.diff = (sample2_data_wide_expro_good_awhd$value_vyska1 - sample2_data_wide_expro_good_awhd$value_vyska2)
+sample2_data_wide_expro_good_awhd <- sample2_data_wide_expro_good_awhd %>%
+  filter(height.diff >= -2 & height.diff <= 2 | is.na(height.diff))
+sample2_data_wide_expro_good_awhd <- subset(sample2_data_wide_expro_good_awhd, select = -c(height.diff))
+
+#Filtering low quality respondents based on age and year of birth
+sample2_data_wide_expro_good_awhd$value_Age <- as.numeric(sample2_data_wide_expro_good_awhd$value_Age)
+sample2_data_wide_expro_good_awhd$value_rok_narozeni <- as.numeric(sample2_data_wide_expro_good_awhd$value_rok_narozeni)
+sample2_data_wide_expro_good_awhd$value_mesic_narozeni <- as.numeric(sample2_data_wide_expro_good_awhd$value_mesic_narozeni)
+sample2_data_wide_expro_good_awhd <- sample2_data_wide_expro_good_awhd %>%
+  filter((2023 - value_rok_narozeni - value_Age) >= -2 & (2023 - value_rok_narozeni - value_Age) <= 2 | is.na(value_Age) | is.na(value_rok_narozeni))
+
+#Filtering low quality respondents based on questionnaire duration
+sample2_data_wide_expro_good_awhd$value_questionnaire_duration <- as.numeric(sample2_data_wide_expro_good_awhd$value_questionnaire_duration)
+sample2_data_wide_expro_good_awhd <- sample2_data_wide_expro_good_awhd %>%
+  filter(value_questionnaire_duration >= 480 | value_questionnaire_duration == 0 | is.na(value_questionnaire_duration) | is.na(value_questionnaire_finished))
+
+#Filtering respondents based on years of teaching practice, country of origin, education, education level, years and frequency of gamification use
+sample2_data_wide_expro_gamification_use  <- sample2_data_wide_expro_good_awhd %>%
+  filter(value_year_use_in_eng > 0)
+sample2_data_wide_expro_gamification_use  <- sample2_data_wide_expro_gamification_use %>%
+  filter(value_frequency_of_use > 0)
+sample2_data_wide_expro_gamification_use  <- sample2_data_wide_expro_gamification_use %>%
+  filter(value_Country == 1)
+sample2_data_wide_expro_gamification_use  <- sample2_data_wide_expro_gamification_use %>%
+  filter(value_Education > 2)
+sample2_data_wide_expro_gamification_use  <- sample2_data_wide_expro_gamification_use %>%
+  filter(value_Education_level_teaching > 2)
+sample2_data_wide_expro_gamification_use  <- sample2_data_wide_expro_gamification_use %>%
+  filter(value_Year_of_teach_eng > 0 | is.na(value_Year_of_teach_eng))
+
+#Filtering low quality respondents based on completion and page duration for ETGSPS subscales
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>%
+  filter((duration_ETGSPS_A1_1 + duration_ETGSPS_M_1 + duration_ETGSPS_LO1_1 + duration_ETGSPS_LO2_4) >= 120)
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>%
+  drop_na(dplyr::starts_with(c("value_ETGSPS_")))
+
+#Calculating total scores and average scores for individual scales
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(FLCAS_sum = rowSums(across(c("value_FLCAS_1", "value_FLCAS_2", "value_FLCAS_3", "value_FLCAS_4", "value_FLCAS_5", "value_FLCAS_6", "value_FLCAS_7", "value_FLCAS_8", "value_FLCAS_9", "value_FLCAS_10", "value_FLCAS_11", "value_FLCAS_12", "value_FLCAS_13", "value_FLCAS_14", "value_FLCAS_15", "value_FLCAS_16", "value_FLCAS_17", "value_FLCAS_18", "value_FLCAS_19", "value_FLCAS_20"))))
+
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(FLCAS_means = rowMeans(across(c("value_FLCAS_1", "value_FLCAS_2", "value_FLCAS_3", "value_FLCAS_4", "value_FLCAS_5", "value_FLCAS_6", "value_FLCAS_7", "value_FLCAS_8", "value_FLCAS_9", "value_FLCAS_10", "value_FLCAS_11", "value_FLCAS_12", "value_FLCAS_13", "value_FLCAS_14", "value_FLCAS_15", "value_FLCAS_16", "value_FLCAS_17", "value_FLCAS_18", "value_FLCAS_19", "value_FLCAS_20"))))
+
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(PSM_sum = rowSums(across(c("value_PSM_1", "value_PSM_2", "value_PSM_3", "value_PSM_4", "value_PSM_5", "value_PSM_6", "value_PSM_7"))))
+
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(PSM_means = rowMeans(across(c("value_PSM_1", "value_PSM_2", "value_PSM_3", "value_PSM_4", "value_PSM_5", "value_PSM_6", "value_PSM_7"))))
+
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(TMLAQ_sum = rowSums(across(c("value_TMLAQ_1", "value_TMLAQ_2", "value_TMLAQ_3", "value_TMLAQ_4", "value_TMLAQ_5", "value_TMLAQ_6"))))
+
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(TMLAQ_means = rowMeans(across(c("value_TMLAQ_1", "value_TMLAQ_2", "value_TMLAQ_3", "value_TMLAQ_4", "value_TMLAQ_5", "value_TMLAQ_6"))))
+
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(TDC_sum = rowSums(across(c("value_TDC_1", "value_TDC_2", "value_TDC_3", "value_TDC_4", "value_TDC_5", "value_TDC_6", "value_TDC_7", "value_TDC_8", "value_TDC_9", "value_TDC_10", "value_TDC_11", "value_TDC_12"))))
+
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(TDC_means = rowMeans(across(c("value_TDC_1", "value_TDC_2", "value_TDC_3", "value_TDC_4", "value_TDC_5", "value_TDC_6", "value_TDC_7", "value_TDC_8", "value_TDC_9", "value_TDC_10", "value_TDC_11", "value_TDC_12"))))
+
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(ETGSPS_M_sum = rowSums(across(c("value_ETGSPS_M_1", "value_ETGSPS_M_2", "value_ETGSPS_M_3", "value_ETGSPS_M_4", "value_ETGSPS_M_5", "value_ETGSPS_M_6", "value_ETGSPS_M_7", "value_ETGSPS_M_8", "value_ETGSPS_M_9"))))
+
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(ETGSPS_M_means = rowMeans(across(c("value_ETGSPS_M_1", "value_ETGSPS_M_2", "value_ETGSPS_M_3", "value_ETGSPS_M_4", "value_ETGSPS_M_5", "value_ETGSPS_M_6", "value_ETGSPS_M_7", "value_ETGSPS_M_8", "value_ETGSPS_M_9"))))
+
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(ETGSPS_LO_sum = rowSums(across(c("value_ETGSPS_LO1_1", "value_ETGSPS_LO1_2", "value_ETGSPS_LO1_3", "value_ETGSPS_LO2_4", "value_ETGSPS_LO2_5", "value_ETGSPS_LO2_6", "value_ETGSPS_LO2_7", "value_ETGSPS_LO2_8", "value_ETGSPS_LO2_9", "value_ETGSPS_LO2_10", "value_ETGSPS_LO2_11", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_13"))))
+
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(ETGSPS_LO_means = rowMeans(across(c("value_ETGSPS_LO1_1", "value_ETGSPS_LO1_2", "value_ETGSPS_LO1_3", "value_ETGSPS_LO2_4", "value_ETGSPS_LO2_5", "value_ETGSPS_LO2_6", "value_ETGSPS_LO2_7", "value_ETGSPS_LO2_8", "value_ETGSPS_LO2_9", "value_ETGSPS_LO2_10", "value_ETGSPS_LO2_11", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_13"))))
+
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(ETGSPS_A_sum = rowSums(across(c("value_ETGSPS_A1_1", "value_ETGSPS_A1_2", "value_ETGSPS_A1_3", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_6", "value_ETGSPS_A1_7"))))
+
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(ETGSPS_A_means = rowMeans(across(c("value_ETGSPS_A1_1", "value_ETGSPS_A1_2", "value_ETGSPS_A1_3", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_6", "value_ETGSPS_A1_7"))))
+
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(School_support_sum = rowSums(across(c("value_School_support_questionnaire_1", "value_School_support_questionnaire_2", "value_School_support_questionnaire_3", "value_School_support_questionnaire_4", "value_School_support_questionnaire_5", "value_School_support_questionnaire_6"))))
+
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(School_support_means = rowMeans(across(c("value_School_support_questionnaire_1", "value_School_support_questionnaire_2", "value_School_support_questionnaire_3", "value_School_support_questionnaire_4", "value_School_support_questionnaire_5", "value_School_support_questionnaire_6"))))
+
+#Calculating standard deviations and total standard deviation sums for individual scales
+sample2_data_wide_expro_gamification_use <-  sample2_data_wide_expro_gamification_use %>% 
+  mutate(
+        std_FLCAS_dev = pmap_dbl(list(value_FLCAS_1, value_FLCAS_2, value_FLCAS_3, value_FLCAS_4, value_FLCAS_5, value_FLCAS_6, value_FLCAS_7, 
+                               value_FLCAS_8, value_FLCAS_9, value_FLCAS_10, value_FLCAS_11, value_FLCAS_12, value_FLCAS_13, value_FLCAS_14, 
+                               value_FLCAS_15, value_FLCAS_16, value_FLCAS_17, value_FLCAS_18, value_FLCAS_19, value_FLCAS_20), ~sd(c(...))),
+        std_School_support_dev = pmap_dbl(list(value_School_support_questionnaire_1, value_School_support_questionnaire_2, value_School_support_questionnaire_3, value_School_support_questionnaire_4, value_School_support_questionnaire_5, value_School_support_questionnaire_6), ~sd(c(...))),
+       std_PSM_dev = pmap_dbl(list(value_PSM_1, value_PSM_2, value_PSM_3, value_PSM_4, value_PSM_5, value_PSM_6, value_PSM_7), ~ sd(c(...))),
+       std_TMLAQ_dev = pmap_dbl(list(value_TMLAQ_1, value_TMLAQ_2, value_TMLAQ_3, value_TMLAQ_4, value_TMLAQ_5, value_TMLAQ_6), ~ sd(c(...))),
+       std_TDC_dev = pmap_dbl(list(value_TDC_1, value_TDC_2, value_TDC_3, value_TDC_4, value_TDC_5, value_TDC_6, value_TDC_7, 
+                               value_TDC_8, value_TDC_9, value_TDC_10, value_TDC_11, value_TDC_12), ~sd(c(...))),
+       std_ETGSPS_M_dev = pmap_dbl(list(value_ETGSPS_M_1, value_ETGSPS_M_2, value_ETGSPS_M_3, value_ETGSPS_M_4, value_ETGSPS_M_5, value_ETGSPS_M_6, value_ETGSPS_M_7, value_ETGSPS_M_8, value_ETGSPS_M_9), ~sd(c(...))),
+       std_ETGSPS_LO_dev =  pmap_dbl(list(value_ETGSPS_LO1_1, value_ETGSPS_LO1_2, value_ETGSPS_LO1_3, value_ETGSPS_LO2_4, value_ETGSPS_LO2_5, value_ETGSPS_LO2_6, value_ETGSPS_LO2_7, value_ETGSPS_LO2_8, value_ETGSPS_LO2_9, value_ETGSPS_LO2_10, value_ETGSPS_LO2_11, value_ETGSPS_LO2_12, value_ETGSPS_LO2_13), ~sd(c(...))),
+       std_ETGSPS_A_dev = pmap_dbl(list(value_ETGSPS_A1_1, value_ETGSPS_A1_2, value_ETGSPS_A1_3, value_ETGSPS_A1_4, value_ETGSPS_A1_5, value_ETGSPS_A1_6, value_ETGSPS_A1_7), ~sd(c(...)))
+       ) 
+
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(null_std = rowSums(select(., starts_with('std_')) == '0', na.rm = TRUE))
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>%
+  filter(null_std < 3)
+```
+
+```{r outliers screening}
+MAD.sample1.ETGSPS_M = outliers_mad(sample1_data_wide_expro_gamification_use$ETGSPS_M_sum, b = 1.4826,threshold = 2.5, na.rm = T)
+sample1_data_wide_expro_gamification_use %>% dplyr::filter(ETGSPS_M_sum %in% MAD.sample1.ETGSPS_M$outliers) %>%
+select(starts_with(c("code","value_questionnaire_duration","value_ETGSPS_M","value_ETGSPS_LO","value_ETGSPS_A"))) %>% View()
+
+MAD.sample1.FLCAS = outliers_mad(sample1_data_wide_expro_gamification_use$FLCAS_sum, b = 1.4826,threshold = 2.5, na.rm = T)
+sample1_data_wide_expro_gamification_use %>% dplyr::filter(FLCAS_sum %in% MAD.sample1.FLCAS$outliers) %>%
+select(starts_with(c("code","value_questionnaire_duration","value_ETGSPS_M","value_ETGSPS_LO","value_ETGSPS_A"))) %>% View()
+
+MAD.sample1.TMLAQ = outliers_mad(sample1_data_wide_expro_gamification_use$TMLAQ_sum, b = 1.4826,threshold = 2.5, na.rm = T)
+sample1_data_wide_expro_gamification_use %>% dplyr::filter(TMLAQ_sum %in% MAD.sample1.TMLAQ$outliers) %>%
+select(starts_with(c("code","value_questionnaire_duration","value_ETGSPS_M","value_ETGSPS_LO","value_ETGSPS_A", "value_TMLAQ"))) %>% View()
+
+MAD.sample1.PSM = outliers_mad(sample1_data_wide_expro_gamification_use$PSM_sum, b = 1.4826,threshold = 2.5, na.rm = T)
+sample1_data_wide_expro_gamification_use %>% dplyr::filter(PSM_sum %in% MAD.sample1.PSM$outliers) %>%
+select(starts_with(c("FLCAS_","PSM_","TMLAQ_","TDC_","ETGSPS_M_","ETGSPS_LO_","ETGSPS_A_","School_support", "code","null_std","Code", "std_PSM"))) %>% View()
+
+MAD.sample1.TDC = outliers_mad(sample1_data_wide_expro_gamification_use$TDC_sum, b = 1.4826,threshold = 2.5, na.rm = T)
+sample1_data_wide_expro_gamification_use %>% dplyr::filter(TDC_sum %in% MAD.sample1.TDC$outliers) %>%
+select(starts_with(c("code","value_questionnaire_duration","value_ETGSPS_M","value_ETGSPS_LO","value_ETGSPS_A"))) %>% View()
+
+MAD.sample1.ETGSPS_LO = outliers_mad(sample1_data_wide_expro_gamification_use$ETGSPS_LO_sum, b = 1.4826,threshold = 2.5, na.rm = T)
+sample1_data_wide_expro_gamification_use %>% dplyr::filter(ETGSPS_LO_sum %in% MAD.sample1.ETGSPS_LO$outliers) %>%
+select(starts_with(c("code","value_questionnaire_duration","value_ETGSPS_M","value_ETGSPS_LO","value_ETGSPS_A"))) %>% View()
+
+MAD.sample1.ETGSPS_A = outliers_mad(sample1_data_wide_expro_gamification_use$ETGSPS_A_sum, b = 1.4826,threshold = 2.5, na.rm = T)
+sample1_data_wide_expro_gamification_use %>% dplyr::filter(ETGSPS_A_sum %in% MAD.sample1.ETGSPS_A$outliers) %>%
+select(starts_with(c("code","value_questionnaire_duration","value_ETGSPS_M","value_ETGSPS_LO","value_ETGSPS_A"))) %>% View()
+
+MAD.sample1.School_support = outliers_mad(sample1_data_wide_expro_gamification_use$School_support_sum, b = 1.4826,threshold = 2.5, na.rm = T)
+sample1_data_wide_expro_gamification_use %>% dplyr::filter(School_support_sum %in% MAD.sample1.School_support$outliers) %>%
+select(starts_with(c("code","value_questionnaire_duration","value_ETGSPS_M","value_ETGSPS_LO","value_ETGSPS_A","value_School_support"))) %>% View()
+#codes: qcemhjnmhuoxqc5zl, trshegu6mpjj6862w, inpz4pmw3i7budyin, vgzoflirki8o34rfd, mn5v8r3yfohc4tfc2
+
+sample1_data_wide_expro_gamification_use = sample1_data_wide_expro_gamification_use %>% filter(!code %in% c("ii7e8w7nkplnlvqro", "8rrjz7fxcy7umlipd"))
+#sample1_data_wide_expro_gamification_use %>% saveRDS("./Data/sample1_data_wide_expro_gamification_use.Rds")
+
+
+MAD.sample2.ETGSPS_M = outliers_mad(sample2_data_wide_expro_gamification_use$ETGSPS_M_sum, b = 1.4826,threshold = 2.5, na.rm = T)
+sample2_data_wide_expro_gamification_use %>% dplyr::filter(ETGSPS_M_sum %in% MAD.sample2.ETGSPS_M$outliers) %>%
+select(starts_with(c("code","value_questionnaire_duration","value_ETGSPS_M","value_ETGSPS_LO","value_ETGSPS_A"))) %>% View()
+#codes:
+
+MAD.sample2.FLCAS = outliers_mad(sample2_data_wide_expro_gamification_use$FLCAS_sum, b = 1.4826,threshold = 2.5, na.rm = T)
+sample2_data_wide_expro_gamification_use %>% dplyr::filter(FLCAS_sum %in% MAD.sample2.FLCAS$outliers) %>%
+select(starts_with(c("code","value_questionnaire_duration","value_ETGSPS_M","value_ETGSPS_LO","value_ETGSPS_A"))) %>% View()
+#codes:
+
+MAD.sample2.TMLAQ = outliers_mad(sample2_data_wide_expro_gamification_use$TMLAQ_sum, b = 1.4826,threshold = 2.5, na.rm = T)
+sample2_data_wide_expro_gamification_use %>% dplyr::filter(TMLAQ_sum %in% MAD.sample2.TMLAQ$outliers) %>%
+select(starts_with(c("code","value_questionnaire_duration","value_ETGSPS_M","value_ETGSPS_LO","value_ETGSPS_A", "value_TMLAQ"))) %>% View()
+#codes: yn7ign36xqj29is8q
+
+MAD.sample2.PSM = outliers_mad(sample2_data_wide_expro_gamification_use$PSM_sum, b = 1.4826,threshold = 2.5, na.rm = T)
+sample2_data_wide_expro_gamification_use %>% dplyr::filter(PSM_sum %in% MAD.sample2.PSM$outliers) %>%
+select(starts_with(c("code","value_questionnaire_duration","value_ETGSPS_M","value_ETGSPS_LO","value_ETGSPS_A","value_PSM"))) %>% View()
+#codes: 4pvcwg98e8d5xtjpv, ugpym938egmp28se6
+
+MAD.sample2.TDC = outliers_mad(sample2_data_wide_expro_gamification_use$TDC_sum, b = 1.4826,threshold = 2.5, na.rm = T)
+sample2_data_wide_expro_gamification_use %>% dplyr::filter(TDC_sum %in% MAD.sample2.TDC$outliers) %>%
+select(starts_with(c("code","value_questionnaire_duration","value_ETGSPS_M","value_ETGSPS_LO","value_ETGSPS_A", "Value_TDC"))) %>% View()
+#codes:
+
+MAD.sample2.ETGSPS_LO = outliers_mad(sample2_data_wide_expro_gamification_use$ETGSPS_LO_sum, b = 1.4826,threshold = 2.5, na.rm = T)
+sample2_data_wide_expro_gamification_use %>% dplyr::filter(ETGSPS_LO_sum %in% MAD.sample2.ETGSPS_LO$outliers) %>%
+select(starts_with(c("code","value_questionnaire_duration","value_ETGSPS_M","value_ETGSPS_LO","value_ETGSPS_A"))) %>% View()
+#codes: pz2ahmsvcz568dmor
+
+MAD.sample2.ETGSPS_A = outliers_mad(sample2_data_wide_expro_gamification_use$ETGSPS_A_sum, b = 1.4826,threshold = 2.5, na.rm = T)
+sample2_data_wide_expro_gamification_use %>% dplyr::filter(ETGSPS_A_sum %in% MAD.sample2.ETGSPS_A$outliers) %>%
+select(starts_with(c("code", "value_ETGSPS_M","value_ETGSPS_LO","value_ETGSPS_A"))) %>% View()
+#codes: 8y47o945s2qdp28jx, un4bguhgbxhwnycly
+
+MAD.sample2.School_support = outliers_mad(sample2_data_wide_expro_gamification_use$School_support_sum, b = 1.4826,threshold = 2.5, na.rm = T)
+sample2_data_wide_expro_gamification_use %>% dplyr::filter(School_support_sum %in% MAD.sample2.School_support$outliers) %>%
+select(starts_with(c("code","value_questionnaire_duration","value_ETGSPS_M","value_ETGSPS_LO","value_ETGSPS_A", "value_School_support"))) %>% View()
+#codes:
+
+sample2_data_wide_expro_gamification_use = sample2_data_wide_expro_gamification_use %>% filter(!code %in% c("yn7ign36xqj29is8q","4pvcwg98e8d5xtjpv","ugpym938egmp28se6", "pz2ahmsvcz568dmor", "8y47o945s2qdp28jx", "un4bguhgbxhwnycly"))
+#sample2_data_wide_expro_gamification_use %>% saveRDS("./Data/sample2_data_wide_expro_gamification_use.Rds")
+
+
+
+sample2_data_wide_expro_gamification_use <- readRDS("./Data/sample2_data_wide_expro_gamification_use.Rds")
+sample1_data_wide_expro_gamification_use <- readRDS("./Data/sample1_data_wide_expro_gamification_use.Rds")
+```
+
+```{r missing data screening}
+sample1_data_wide_expro_gamification_use = sample1_data_wide_expro_gamification_use %>% 
+  mutate(across(starts_with(c("value_Gender","value_Age")), ~as.numeric(.)))
+
+MCAR.sample1 = MissMech::TestMCARNormality(data = dplyr::select(.data = sample1_data_wide_expro_gamification_use, c("value_FLCAS_1", "value_FLCAS_2", "value_FLCAS_3", "value_FLCAS_4", "value_FLCAS_5", "value_FLCAS_6", "value_FLCAS_7", "value_FLCAS_8", "value_FLCAS_9", "value_FLCAS_10", "value_FLCAS_11", "value_FLCAS_12", "value_FLCAS_13", "value_FLCAS_14", "value_FLCAS_15", "value_FLCAS_16", "value_FLCAS_17", "value_FLCAS_18", "value_FLCAS_19", "value_FLCAS_20","value_PSM_1", "value_PSM_2", "value_PSM_3", "value_PSM_4", "value_PSM_5", "value_PSM_6", "value_PSM_7","value_TMLAQ_1", "value_TMLAQ_2", "value_TMLAQ_3", "value_TMLAQ_4", "value_TMLAQ_5", "value_TMLAQ_6","value_ETGSPS_M_1", "value_ETGSPS_M_2", "value_ETGSPS_M_3", "value_ETGSPS_M_4", "value_ETGSPS_M_5", "value_ETGSPS_M_6", "value_ETGSPS_M_7", "value_ETGSPS_M_8", "value_ETGSPS_M_9", "value_ETGSPS_M_10", "value_ETGSPS_M_11", "value_ETGSPS_M_12", "value_ETGSPS_M_13", "value_ETGSPS_M_14", "value_ETGSPS_M_15", "value_ETGSPS_M_16", "value_ETGSPS_M_17", "value_ETGSPS_LO1_1", "value_ETGSPS_LO1_2", "value_ETGSPS_LO1_3", "value_ETGSPS_LO2_4", "value_ETGSPS_LO2_5", "value_ETGSPS_LO2_6", "value_ETGSPS_LO2_7", "value_ETGSPS_LO2_8", "value_ETGSPS_LO2_9", "value_ETGSPS_LO2_10", "value_ETGSPS_LO2_11", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_13", "value_ETGSPS_LO2_14", "value_ETGSPS_LO2_15", "value_ETGSPS_LO2_16","value_ETGSPS_A1_1", "value_ETGSPS_A1_2", "value_ETGSPS_A1_3", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_6", "value_ETGSPS_A1_7", "value_ETGSPS_A1_8", "value_ETGSPS_A1_9", "value_ETGSPS_A1_10", "value_ETGSPS_A1_11", "value_ETGSPS_A1_12", "value_ETGSPS_A1_13", "value_ETGSPS_A1_14", "value_ETGSPS_A1_15", "value_ETGSPS_A1_16", "value_ETGSPS_A1_17", "value_ETGSPS_A1_18", "value_ETGSPS_A1_19", "value_ETGSPS_A2_20", "value_ETGSPS_A2_21", "value_ETGSPS_A2_22", "value_ETGSPS_A2_23", "value_ETGSPS_A2_24", "value_ETGSPS_A2_25", "value_ETGSPS_A2_26", "value_School_support_questionnaire_1", "value_School_support_questionnaire_2", "value_School_support_questionnaire_3", "value_School_support_questionnaire_4", "value_School_support_questionnaire_5", "value_School_support_questionnaire_6", "value_Gender","value_Age")))
+
+mis.perc.FLCAS <- round(sum(is.na(sample1_data_wide_expro_gamification_use$FLCAS_sum))/nrow(sample1_data_wide_expro_gamification_use)*100, digits = 2)
+mis.perc.PSM <- round(sum(is.na(sample1_data_wide_expro_gamification_use$PSM_sum))/nrow(sample1_data_wide_expro_gamification_use)*100, digits = 2)
+mis.perc.TMLAQ <- round(sum(is.na(sample1_data_wide_expro_gamification_use$TMLAQ_sum))/nrow(sample1_data_wide_expro_gamification_use)*100, digits = 2)
+mis.perc.TDC <- round(sum(is.na(sample1_data_wide_expro_gamification_use$TDC_sum))/nrow(sample1_data_wide_expro_gamification_use)*100, digits = 2)
+mis.perc.ETGSPS_M <- round(sum(is.na(sample1_data_wide_expro_gamification_use$ETGSPS_M_sum))/nrow(sample1_data_wide_expro_gamification_use)*100, digits = 2)
+mis.perc.ETGSPS_LO <- round(sum(is.na(sample1_data_wide_expro_gamification_use$ETGSPS_LO_sum))/nrow(sample1_data_wide_expro_gamification_use)*100, digits = 2)
+mis.perc.ETGSPS_A <- round(sum(is.na(sample1_data_wide_expro_gamification_use$ETGSPS_A_sum))/nrow(sample1_data_wide_expro_gamification_use)*100, digits = 2)
+mis.perc.School_support <- round(sum(is.na(sample1_data_wide_expro_gamification_use$School_support_sum))/nrow(sample1_data_wide_expro_gamification_use)*100, digits = 2)
+
+sample2_data_wide_expro_gamification_use = sample2_data_wide_expro_gamification_use %>% 
+  mutate(across(starts_with(c("value_Gender","value_Age")), ~as.numeric(.)))
+
+MCAR.sample2 = MissMech::TestMCARNormality(data = dplyr::select(.data = sample2_data_wide_expro_gamification_use, c("value_FLCAS_1", "value_FLCAS_2", "value_FLCAS_3", "value_FLCAS_4", "value_FLCAS_5", "value_FLCAS_6", "value_FLCAS_7", "value_FLCAS_8", "value_FLCAS_9", "value_FLCAS_10", "value_FLCAS_11", "value_FLCAS_12", "value_FLCAS_13", "value_FLCAS_14", "value_FLCAS_15", "value_FLCAS_16", "value_FLCAS_17", "value_FLCAS_18", "value_FLCAS_19", "value_FLCAS_20","value_PSM_1", "value_PSM_2", "value_PSM_3", "value_PSM_4", "value_PSM_5", "value_PSM_6", "value_PSM_7","value_TMLAQ_1", "value_TMLAQ_2", "value_TMLAQ_3", "value_TMLAQ_4", "value_TMLAQ_5", "value_TMLAQ_6","value_ETGSPS_M_1", "value_ETGSPS_M_2", "value_ETGSPS_M_3", "value_ETGSPS_M_4", "value_ETGSPS_M_5", "value_ETGSPS_M_6", "value_ETGSPS_M_7", "value_ETGSPS_M_8", "value_ETGSPS_M_9", "value_ETGSPS_LO1_1", "value_ETGSPS_LO1_2", "value_ETGSPS_LO1_3", "value_ETGSPS_LO2_4", "value_ETGSPS_LO2_5", "value_ETGSPS_LO2_6", "value_ETGSPS_LO2_7", "value_ETGSPS_LO2_8", "value_ETGSPS_LO2_9", "value_ETGSPS_LO2_10", "value_ETGSPS_LO2_11", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_13","value_ETGSPS_A1_1", "value_ETGSPS_A1_2", "value_ETGSPS_A1_3", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_6", "value_ETGSPS_A1_7", "value_School_support_questionnaire_1", "value_School_support_questionnaire_2", "value_School_support_questionnaire_3", "value_School_support_questionnaire_4", "value_School_support_questionnaire_5", "value_School_support_questionnaire_6", "value_Gender","value_Age")))
+
+mis.perc.FLCAS2 <- round(sum(is.na(sample2_data_wide_expro_gamification_use$FLCAS_sum))/nrow(sample2_data_wide_expro_gamification_use)*100, digits = 2)
+mis.perc.PSM2 <- round(sum(is.na(sample2_data_wide_expro_gamification_use$PSM_sum))/nrow(sample2_data_wide_expro_gamification_use)*100, digits = 2)
+mis.perc.TMLAQ2 <- round(sum(is.na(sample2_data_wide_expro_gamification_use$TMLAQ_sum))/nrow(sample2_data_wide_expro_gamification_use)*100, digits = 2)
+mis.perc.TDC2 <- round(sum(is.na(sample2_data_wide_expro_gamification_use$TDC_sum))/nrow(sample2_data_wide_expro_gamification_use)*100, digits = 2)
+mis.perc.ETGSPS_M2 <- round(sum(is.na(sample2_data_wide_expro_gamification_use$ETGSPS_M_sum))/nrow(sample2_data_wide_expro_gamification_use)*100, digits = 2)
+mis.perc.ETGSPS_LO2 <- round(sum(is.na(sample2_data_wide_expro_gamification_use$ETGSPS_LO_sum))/nrow(sample2_data_wide_expro_gamification_use)*100, digits = 2)
+mis.perc.ETGSPS_A2 <- round(sum(is.na(sample2_data_wide_expro_gamification_use$ETGSPS_A_sum))/nrow(sample2_data_wide_expro_gamification_use)*100, digits = 2)
+mis.perc.School_support2 <- round(sum(is.na(sample2_data_wide_expro_gamification_use$School_support_sum))/nrow(sample2_data_wide_expro_gamification_use)*100, digits = 2)
+```
+
+```{r multivariate normality}
+multvar.norm.sample1 <-  QuantPsyc::mult.norm(dplyr::select(sample1_data_wide_expro_gamification_use, c("value_FLCAS_1", "value_FLCAS_2", "value_FLCAS_3", "value_FLCAS_4", "value_FLCAS_5", "value_FLCAS_6", "value_FLCAS_7", "value_FLCAS_8", "value_FLCAS_9", "value_FLCAS_10", "value_FLCAS_11", "value_FLCAS_12", "value_FLCAS_13", "value_FLCAS_14", "value_FLCAS_15", "value_FLCAS_16", "value_FLCAS_17", "value_FLCAS_18", "value_FLCAS_19", "value_FLCAS_20","value_PSM_1", "value_PSM_2", "value_PSM_3", "value_PSM_4", "value_PSM_5", "value_PSM_6", "value_PSM_7","value_TMLAQ_1", "value_TMLAQ_2", "value_TMLAQ_3", "value_TMLAQ_4", "value_TMLAQ_5", "value_TMLAQ_6","value_TDC_1", "value_TDC_2", "value_TDC_3", "value_TDC_4", "value_TDC_5", "value_TDC_6", "value_TDC_7", "value_TDC_8", "value_TDC_9", "value_TDC_10", "value_TDC_11", "value_TDC_12","value_ETGSPS_M_1", "value_ETGSPS_M_2", "value_ETGSPS_M_3", "value_ETGSPS_M_4", "value_ETGSPS_M_5", "value_ETGSPS_M_6", "value_ETGSPS_M_7", "value_ETGSPS_M_8", "value_ETGSPS_M_9", "value_ETGSPS_M_10", "value_ETGSPS_M_11", "value_ETGSPS_M_12", "value_ETGSPS_M_13", "value_ETGSPS_M_14", "value_ETGSPS_M_15", "value_ETGSPS_M_16", "value_ETGSPS_M_17", "value_ETGSPS_LO1_1", "value_ETGSPS_LO1_2", "value_ETGSPS_LO1_3", "value_ETGSPS_LO2_4", "value_ETGSPS_LO2_5", "value_ETGSPS_LO2_6", "value_ETGSPS_LO2_7", "value_ETGSPS_LO2_8", "value_ETGSPS_LO2_9", "value_ETGSPS_LO2_10", "value_ETGSPS_LO2_11", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_13", "value_ETGSPS_LO2_14", "value_ETGSPS_LO2_15", "value_ETGSPS_LO2_16","value_ETGSPS_A1_1", "value_ETGSPS_A1_2", "value_ETGSPS_A1_3", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_6", "value_ETGSPS_A1_7", "value_ETGSPS_A1_8", "value_ETGSPS_A1_9", "value_ETGSPS_A1_10", "value_ETGSPS_A1_11", "value_ETGSPS_A1_12", "value_ETGSPS_A1_13", "value_ETGSPS_A1_14", "value_ETGSPS_A1_15", "value_ETGSPS_A1_16", "value_ETGSPS_A1_17", "value_ETGSPS_A1_18", "value_ETGSPS_A1_19", "value_ETGSPS_A2_20", "value_ETGSPS_A2_21", "value_ETGSPS_A2_22", "value_ETGSPS_A2_23", "value_ETGSPS_A2_24", "value_ETGSPS_A2_25", "value_ETGSPS_A2_26", "value_School_support_questionnaire_1", "value_School_support_questionnaire_2", "value_School_support_questionnaire_3", "value_School_support_questionnaire_4", "value_School_support_questionnaire_5", "value_School_support_questionnaire_6")))
+
+multvar.norm.sample1$mult.test
+
+multvar.norm.sample2 <-  QuantPsyc::mult.norm(dplyr::select(sample2_data_wide_expro_gamification_use, c("value_FLCAS_1", "value_FLCAS_2", "value_FLCAS_3", "value_FLCAS_4", "value_FLCAS_5", "value_FLCAS_6", "value_FLCAS_7", "value_FLCAS_8", "value_FLCAS_9", "value_FLCAS_10", "value_FLCAS_11", "value_FLCAS_12", "value_FLCAS_13", "value_FLCAS_14", "value_FLCAS_15", "value_FLCAS_16", "value_FLCAS_17", "value_FLCAS_18", "value_FLCAS_19", "value_FLCAS_20","value_PSM_1", "value_PSM_2", "value_PSM_3", "value_PSM_4", "value_PSM_5", "value_PSM_6", "value_PSM_7","value_TMLAQ_1", "value_TMLAQ_2", "value_TMLAQ_3", "value_TMLAQ_4", "value_TMLAQ_5", "value_TMLAQ_6","value_TDC_1", "value_TDC_2", "value_TDC_3", "value_TDC_4", "value_TDC_5", "value_TDC_6", "value_TDC_7", "value_TDC_8", "value_TDC_9", "value_TDC_10", "value_TDC_11", "value_TDC_12","value_ETGSPS_M_1", "value_ETGSPS_M_2", "value_ETGSPS_M_3", "value_ETGSPS_M_4", "value_ETGSPS_M_5", "value_ETGSPS_M_6", "value_ETGSPS_M_7", "value_ETGSPS_M_8", "value_ETGSPS_M_9", "value_ETGSPS_LO1_1", "value_ETGSPS_LO1_2", "value_ETGSPS_LO1_3", "value_ETGSPS_LO2_4", "value_ETGSPS_LO2_5", "value_ETGSPS_LO2_6", "value_ETGSPS_LO2_7", "value_ETGSPS_LO2_8", "value_ETGSPS_LO2_9", "value_ETGSPS_LO2_10", "value_ETGSPS_LO2_11", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_13","value_ETGSPS_A1_1", "value_ETGSPS_A1_2", "value_ETGSPS_A1_3", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_6", "value_ETGSPS_A1_7", "value_School_support_questionnaire_1", "value_School_support_questionnaire_2", "value_School_support_questionnaire_3", "value_School_support_questionnaire_4", "value_School_support_questionnaire_5", "value_School_support_questionnaire_6")))
+
+multvar.norm.sample2$mult.test
+```
+
+```{r Homoscedasticity}
+random=rchisq(nrow(sample1_data_wide_expro_gamification_use), 5)
+fake_regres_sample1 = lm(random~., data= sample1_data_wide_expro_gamification_use %>% dplyr::select(c("value_ETGSPS_M_1", "value_ETGSPS_M_2", "value_ETGSPS_M_3", "value_ETGSPS_M_4", "value_ETGSPS_M_5", "value_ETGSPS_M_6", "value_ETGSPS_M_7", "value_ETGSPS_M_8", "value_ETGSPS_M_9", "value_ETGSPS_M_10", "value_ETGSPS_M_11", "value_ETGSPS_M_12", "value_ETGSPS_M_13", "value_ETGSPS_M_14", "value_ETGSPS_M_15", "value_ETGSPS_M_16", "value_ETGSPS_M_17", "value_ETGSPS_LO1_1", "value_ETGSPS_LO1_2", "value_ETGSPS_LO1_3", "value_ETGSPS_LO2_4", "value_ETGSPS_LO2_5", "value_ETGSPS_LO2_6", "value_ETGSPS_LO2_7", "value_ETGSPS_LO2_8", "value_ETGSPS_LO2_9", "value_ETGSPS_LO2_10", "value_ETGSPS_LO2_11", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_13", "value_ETGSPS_LO2_14", "value_ETGSPS_LO2_15", "value_ETGSPS_LO2_16","value_ETGSPS_A1_1", "value_ETGSPS_A1_2", "value_ETGSPS_A1_3", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_6", "value_ETGSPS_A1_7", "value_ETGSPS_A1_8", "value_ETGSPS_A1_9", "value_ETGSPS_A1_10", "value_ETGSPS_A1_11", "value_ETGSPS_A1_12", "value_ETGSPS_A1_13", "value_ETGSPS_A1_14", "value_ETGSPS_A1_15", "value_ETGSPS_A1_16", "value_ETGSPS_A1_17", "value_ETGSPS_A1_18", "value_ETGSPS_A1_19", "value_ETGSPS_A2_20", "value_ETGSPS_A2_21", "value_ETGSPS_A2_22", "value_ETGSPS_A2_23", "value_ETGSPS_A2_24", "value_ETGSPS_A2_25", "value_ETGSPS_A2_26")))
+
+plot(fake_regres_sample1)
+bp.t.1 = car::ncvTest(fake_regres_sample1)
+nbp.t.1=lmtest::bptest(fake_regres_sample1)
+
+random=rchisq(nrow(sample2_data_wide_expro_gamification_use), 5)
+fake_regres_sample2 = lm(random~., data= sample2_data_wide_expro_gamification_use %>% dplyr::select(c("value_ETGSPS_M_1", "value_ETGSPS_M_2", "value_ETGSPS_M_3", "value_ETGSPS_M_4", "value_ETGSPS_M_5", "value_ETGSPS_M_6", "value_ETGSPS_M_7", "value_ETGSPS_M_8", "value_ETGSPS_M_9", "value_ETGSPS_LO1_1", "value_ETGSPS_LO1_2", "value_ETGSPS_LO1_3", "value_ETGSPS_LO2_4", "value_ETGSPS_LO2_5", "value_ETGSPS_LO2_6", "value_ETGSPS_LO2_7", "value_ETGSPS_LO2_8", "value_ETGSPS_LO2_9", "value_ETGSPS_LO2_10", "value_ETGSPS_LO2_11", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_13","value_ETGSPS_A1_1", "value_ETGSPS_A1_2", "value_ETGSPS_A1_3", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_6", "value_ETGSPS_A1_7")))
+
+plot(fake_regres_sample2)
+bp.t.2 = car::ncvTest(fake_regres_sample2)
+nbp.t.2=lmtest::bptest(fake_regres_sample2)
+```
+
+```{r Exploratory Factor Analysis (EFA) table fuction}
+fa_table <- function(x, varlabels = NULL, title = "Factor analysis results", diffuse = .10, small = .30, cross = .20, sort = TRUE) {
+  #get sorted loadings
+  require(dplyr)
+  require(purrr)
+  require(tibble)
+  require(gt)
+  if(sort == TRUE) {
+    x <- psych::fa.sort(x)
+  }
+  if(!is.null(varlabels)) {
+    if(length(varlabels) != nrow(x$loadings)) { warning("Number of variable labels and number of variables are unequal. Check your input!",
+                                                        call. = FALSE) }
+    if(sort == TRUE) {
+      varlabels <- varlabels[x$order]
+      }
+  }
+  if(is.null(varlabels)) {varlabels <- rownames(x$loadings)}
+
+  loadings <- data.frame(unclass(x$loadings))
+  
+  #make nice names
+  factornamer <- function(nfactors) {
+    paste0("Factor_", 1:nfactors)}
+  
+  nfactors <- ncol(loadings)
+  fnames <- factornamer(nfactors)
+  names(loadings) <- fnames
+  
+  # prepare locations
+  factorindex <- apply(loadings, 1, function(x) which.max(abs(x)))
+  
+  # adapted from from sjplot: getremovableitems
+  getRemovableItems <- function(dataframe, fctr.load.tlrn = diffuse) {
+    # clear vector
+    removers <- vector(length = nrow(dataframe))
+    # iterate each row of the data frame. each row represents
+    # one item with its factor loadings
+    for (i in seq_along(removers)) {
+      # get factor loadings for each item
+      rowval <- as.numeric(abs(dataframe[i, ]))
+      # retrieve highest loading
+      maxload <- max(rowval)
+      # retrieve 2. highest loading
+      max2load <- sort(rowval, TRUE)[2]
+      # check difference between both
+      if (abs(maxload - max2load) < fctr.load.tlrn) {
+        # if difference is below the tolerance,
+        # remeber row-ID so we can remove that items
+        # for further PCA with updated data frame
+        removers[i] <- TRUE
+      }
+    }
+    # return a vector with index numbers indicating which items
+    # have unclear loadings
+    return(removers)
+  }
+ if(nfactors > 1) {
+   removable <- getRemovableItems(loadings)
+   cross_loadings <- purrr::map2(fnames, seq_along(fnames), function(f, i) {
+     (abs(loadings[,f] > cross)) & (factorindex != i) 
+   })
+ }
+
+  small_loadings <- purrr::map(fnames, function(f) {
+    abs(loadings[,f]) < small
+  })
+  
+  ind_table <- dplyr::tibble(varlabels, loadings) %>%
+    dplyr::rename(Indicator = varlabels) %>% 
+    dplyr::mutate(Communality = x$communality, Uniqueness = x$uniquenesses, Complexity = x$complexity) %>% 
+    dplyr::mutate(across(starts_with("Factor"), round, 3))  %>%
+    dplyr::mutate(across(c(Communality, Uniqueness, Complexity), round, 2))
+                    
+  
+  ind_table <- ind_table %>% gt(rowname_col = "Indicator") %>% tab_header(title = title)
+  # mark small loadiongs
+  for(f in seq_along(fnames)) {
+    ind_table <- ind_table %>%  tab_style(style = cell_text(color = "#D3D3D3", style = "italic"),
+                             locations = cells_body(columns = fnames[f], rows = small_loadings[[f]]))
+  }
+  # mark cross loadings
+  
+  if (nfactors > 1) {
+    for (f in seq_along(fnames)) {
+      ind_table <-
+        ind_table %>%  tab_style(
+          style = cell_text(style = "italic"),
+          locations = cells_body(columns = fnames[f], rows = cross_loadings[[f]])
+        )
+    }
+    # mark non-assignable indicators
+    ind_table <-
+      ind_table %>%  tab_style(style = cell_fill(color = "#D93B3B"),
+                               locations = cells_body(rows = removable))
+  }
+  
+  # adapted from https://www.anthonyschmidt.co/post/2020-09-27-efa-tables-in-r/
+  Vaccounted <- x[["Vaccounted"]]
+  colnames(Vaccounted) <- fnames 
+  if (nfactors > 1) {
+  Phi <- x[["Phi"]]
+  rownames(Phi) <- fnames
+  colnames(Phi) <- fnames
+  f_table <- rbind(Vaccounted, Phi) %>%
+    as.data.frame() %>% 
+    rownames_to_column("Property") %>%
+    mutate(across(where(is.numeric), round, 3)) %>%
+    gt() %>% tab_header(title = "Eigenvalues, Variance Explained, and Factor Correlations for Rotated Factor Solution")
+  }
+  else if(nfactors == 1) {
+    f_table <- rbind(Vaccounted) %>%
+      as.data.frame() %>% 
+      rownames_to_column("Property") %>%
+      mutate(across(where(is.numeric), round, 3)) %>%
+      gt() %>% tab_header(title = "Eigenvalues, Variance Explained, and Factor Correlations for Rotated Factor Solution")
+  }
+
+  return(list("ind_table" = ind_table, "f_table" = f_table))
+  
+}
+```
+
+```{r Exploratory Factor Analysis and Bartlett's test of sphericity}
+questionnaire_vars <- sample1_data_wide_expro_gamification_use %>% select(starts_with("value_ETGSPS")) %>% select(!ends_with(c("_sum", "_means")))
+questionnaire2_vars <- sample2_data_wide_expro_gamification_use %>% select(starts_with("value_ETGSPS")) %>% select(!ends_with(c("_sum", "_means")))
+
+btos.sample2 = cortest.bartlett(questionnaire2_vars, n = nrow(sample2_data_wide_expro_gamification_use),diag=TRUE)
+kmo.sample2 = psych::KMO(questionnaire2_vars)
+
+btos.sample1 = cortest.bartlett(questionnaire_vars, n = nrow(sample1_data_wide_expro_gamification_use),diag=TRUE)
+kmo.sample1 = psych::KMO(questionnaire_vars)
+
+fa_sample1_dim <- fa(r = questionnaire_vars, nfactors = 4, n.obs = nrow(questionnaire_vars), rotate = "oblimin")
+fa_table(fa_sample1_dim)
+```
+
+```{r Exploratory Factor Analysis 1 (EFA)}
+questionnaire_vars_1 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23")))
+fa_sample1_dim_1 <- fa(r = questionnaire_vars_1, nfactors = 4, n.obs = nrow(questionnaire_vars_1), rotate = "oblimin")
+fa_table(fa_sample1_dim_1)
+```
+```{r Exploratory Factor Analysis 2 (EFA)}
+questionnaire_vars_2 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11")))
+fa_sample1_dim_2 <- fa(r = questionnaire_vars_2, nfactors = 4, n.obs = nrow(questionnaire_vars_2), rotate = "oblimin")
+fa_table(fa_sample1_dim_2)
+```
+```{r Exploratory Factor Analysis 3 (EFA)}
+questionnaire_vars_3 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14")))
+fa_sample1_dim_3 <- fa(r = questionnaire_vars_3, nfactors = 4, n.obs = nrow(questionnaire_vars_3), rotate = "oblimin")
+fa_table(fa_sample1_dim_3)
+```
+```{r Exploratory Factor Analysis 4 (EFA)}
+questionnaire_vars_4 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26")))
+fa_sample1_dim_4 <- fa(r = questionnaire_vars_4, nfactors = 4, n.obs = nrow(questionnaire_vars_4), rotate = "oblimin")
+fa_table(fa_sample1_dim_4)
+```
+```{r Exploratory Factor Analysis 5 (EFA)}
+questionnaire_vars_5 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14")))
+fa_sample1_dim_5 <- fa(r = questionnaire_vars_5, nfactors = 4, n.obs = nrow(questionnaire_vars_5), rotate = "oblimin")
+fa_table(fa_sample1_dim_5)
+```
+```{r Exploratory Factor Analysis 6 (EFA)}
+questionnaire_vars_6 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18")))
+fa_sample1_dim_6 <- fa(r = questionnaire_vars_6, nfactors = 4, n.obs = nrow(questionnaire_vars_6), rotate = "oblimin")
+fa_table(fa_sample1_dim_6)
+```
+```{r Exploratory Factor Analysis 7 (EFA)}
+questionnaire_vars_7 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3")))
+fa_sample1_dim_7 <- fa(r = questionnaire_vars_7, nfactors = 4, n.obs = nrow(questionnaire_vars_7), rotate = "oblimin")
+fa_table(fa_sample1_dim_7)
+```
+```{r Exploratory Factor Analysis 8 (EFA)}
+questionnaire_vars_8 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17")))
+fa_sample1_dim_8 <- fa(r = questionnaire_vars_8, nfactors = 4, n.obs = nrow(questionnaire_vars_8), rotate = "oblimin")
+fa_table(fa_sample1_dim_8)
+```
+```{r Exploratory Factor Analysis 9 (EFA)}
+questionnaire_vars_9 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12")))
+fa_sample1_dim_9 <- fa(r = questionnaire_vars_9, nfactors = 4, n.obs = nrow(questionnaire_vars_9), rotate = "oblimin")
+fa_table(fa_sample1_dim_9)
+```
+```{r Exploratory Factor Analysis 10 (EFA)}
+questionnaire_vars_10 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5")))
+fa_sample1_dim_10 <- fa(r = questionnaire_vars_10, nfactors = 4, n.obs = nrow(questionnaire_vars_10), rotate = "oblimin")
+fa_table(fa_sample1_dim_10)
+```
+```{r Exploratory Factor Analysis 11 (EFA)}
+questionnaire_vars_11 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4")))
+fa_sample1_dim_11 <- fa(r = questionnaire_vars_11, nfactors = 4, n.obs = nrow(questionnaire_vars_11), rotate = "oblimin")
+fa_table(fa_sample1_dim_11)
+```
+```{r Exploratory Factor Analysis 12 (EFA)}
+questionnaire_vars_12 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5")))
+fa_sample1_dim_12 <- fa(r = questionnaire_vars_12, nfactors = 4, n.obs = nrow(questionnaire_vars_12), rotate = "oblimin")
+fa_table(fa_sample1_dim_12)
+```
+```{r Exploratory Factor Analysis 13 (EFA)}
+questionnaire_vars_13 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16")))
+fa_sample1_dim_13 <- fa(r = questionnaire_vars_13, nfactors = 4, n.obs = nrow(questionnaire_vars_13), rotate = "oblimin")
+fa_table(fa_sample1_dim_13)
+```
+```{r Exploratory Factor Analysis 14 (EFA)}
+questionnaire_vars_14 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16", "value_ETGSPS_A1_19")))
+fa_sample1_dim_14 <- fa(r = questionnaire_vars_14, nfactors = 4, n.obs = nrow(questionnaire_vars_14), rotate = "oblimin")
+fa_table(fa_sample1_dim_14)
+```
+```{r Exploratory Factor Analysis 15 (EFA)}
+questionnaire_vars_15 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16", "value_ETGSPS_A1_19", "value_ETGSPS_A2_21")))
+fa_sample1_dim_15 <- fa(r = questionnaire_vars_15, nfactors = 4, n.obs = nrow(questionnaire_vars_15), rotate = "oblimin")
+fa_table(fa_sample1_dim_15)
+```
+```{r Exploratory Factor Analysis 16 (EFA)}
+questionnaire_vars_16 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16", "value_ETGSPS_A1_19", "value_ETGSPS_A2_21", "value_ETGSPS_A2_25")))
+fa_sample1_dim_16 <- fa(r = questionnaire_vars_16, nfactors = 4, n.obs = nrow(questionnaire_vars_16), rotate = "oblimin")
+fa_table(fa_sample1_dim_16)
+```
+```{r Exploratory Factor Analysis 17 (EFA)}
+questionnaire_vars_17 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16", "value_ETGSPS_A1_19", "value_ETGSPS_A2_21", "value_ETGSPS_A2_25", "value_ETGSPS_A2_22")))
+fa_sample1_dim_17 <- fa(r = questionnaire_vars_17, nfactors = 4, n.obs = nrow(questionnaire_vars_17), rotate = "oblimin")
+fa_table(fa_sample1_dim_17)
+```
+```{r Exploratory Factor Analysis 18 (EFA)}
+questionnaire_vars_18 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16", "value_ETGSPS_A1_19", "value_ETGSPS_A2_21", "value_ETGSPS_A2_25", "value_ETGSPS_A2_22", "value_ETGSPS_A2_20")))
+fa_sample1_dim_18 <- fa(r = questionnaire_vars_18, nfactors = 4, n.obs = nrow(questionnaire_vars_18), rotate = "oblimin")
+fa_table(fa_sample1_dim_18)
+```
+```{r Exploratory Factor Analysis 19 (EFA)}
+questionnaire_vars_19 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16", "value_ETGSPS_A1_19", "value_ETGSPS_A2_21", "value_ETGSPS_A2_25", "value_ETGSPS_A2_22", "value_ETGSPS_A2_20", "value_ETGSPS_M_12")))
+fa_sample1_dim_19 <- fa(r = questionnaire_vars_19, nfactors = 4, n.obs = nrow(questionnaire_vars_19), rotate = "oblimin")
+fa_table(fa_sample1_dim_19)
+```
+```{r Exploratory Factor Analysis 20 (EFA)}
+questionnaire_vars_20 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16", "value_ETGSPS_A1_19", "value_ETGSPS_A2_21", "value_ETGSPS_A2_25", "value_ETGSPS_A2_22", "value_ETGSPS_A2_20", "value_ETGSPS_M_12", "value_ETGSPS_A2_24")))
+fa_sample1_dim_20 <- fa(r = questionnaire_vars_20, nfactors = 4, n.obs = nrow(questionnaire_vars_20), rotate = "oblimin")
+fa_table(fa_sample1_dim_20)
+```
+```{r Exploratory Factor Analysis 21 (EFA)}
+questionnaire_vars_21 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16", "value_ETGSPS_A1_19", "value_ETGSPS_A2_21", "value_ETGSPS_A2_25", "value_ETGSPS_A2_22", "value_ETGSPS_A2_20", "value_ETGSPS_M_12", "value_ETGSPS_A2_24", "value_ETGSPS_M_6")))
+fa_sample1_dim_21 <- fa(r = questionnaire_vars_21, nfactors = 4, n.obs = nrow(questionnaire_vars_21), rotate = "oblimin")
+fa_table(fa_sample1_dim_21)
+```
+```{r Exploratory Factor Analysis 22 (EFA)}
+questionnaire_vars_22 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16", "value_ETGSPS_A1_19", "value_ETGSPS_A2_21", "value_ETGSPS_A2_25", "value_ETGSPS_A2_22", "value_ETGSPS_A2_20", "value_ETGSPS_M_12", "value_ETGSPS_A2_24", "value_ETGSPS_M_6", "value_ETGSPS_M_10")))
+fa_sample1_dim_22 <- fa(r = questionnaire_vars_22, nfactors = 4, n.obs = nrow(questionnaire_vars_22), rotate = "oblimin")
+fa_table(fa_sample1_dim_22)
+```
+```{r Exploratory Factor Analysis 23 (EFA)}
+questionnaire_vars_23 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16", "value_ETGSPS_A1_19", "value_ETGSPS_A2_21", "value_ETGSPS_A2_25", "value_ETGSPS_A2_22", "value_ETGSPS_A2_20", "value_ETGSPS_M_12", "value_ETGSPS_A2_24", "value_ETGSPS_M_6", "value_ETGSPS_M_10", "value_ETGSPS_M_13")))
+fa_sample1_dim_23 <- fa(r = questionnaire_vars_23, nfactors = 4, n.obs = nrow(questionnaire_vars_23), rotate = "oblimin")
+fa_table(fa_sample1_dim_23)
+```
+```{r Exploratory Factor Analysis 24 (EFA)}
+questionnaire_vars_24 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16", "value_ETGSPS_A1_19", "value_ETGSPS_A2_21", "value_ETGSPS_A2_25", "value_ETGSPS_A2_22", "value_ETGSPS_A2_20", "value_ETGSPS_M_12", "value_ETGSPS_A2_24", "value_ETGSPS_M_6", "value_ETGSPS_M_10", "value_ETGSPS_M_13", "value_ETGSPS_M_16")))
+fa_sample1_dim_24 <- fa(r = questionnaire_vars_24, nfactors = 4, n.obs = nrow(questionnaire_vars_24), rotate = "oblimin")
+fa_table(fa_sample1_dim_24)
+```
+```{r Exploratory Factor Analysis 25 (EFA)}
+questionnaire_vars_25 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16", "value_ETGSPS_A1_19", "value_ETGSPS_A2_21", "value_ETGSPS_A2_25", "value_ETGSPS_A2_22", "value_ETGSPS_A2_20", "value_ETGSPS_M_12", "value_ETGSPS_A2_24", "value_ETGSPS_M_6", "value_ETGSPS_M_10", "value_ETGSPS_M_13", "value_ETGSPS_M_16", "value_ETGSPS_M_3")))
+fa_sample1_dim_25 <- fa(r = questionnaire_vars_25, nfactors = 4, n.obs = nrow(questionnaire_vars_25), rotate = "oblimin")
+fa_table(fa_sample1_dim_25)
+```
+```{r Exploratory Factor Analysis 26 (EFA)}
+questionnaire_vars_26 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16", "value_ETGSPS_A1_19", "value_ETGSPS_A2_21", "value_ETGSPS_A2_25", "value_ETGSPS_A2_22", "value_ETGSPS_A2_20", "value_ETGSPS_M_12", "value_ETGSPS_A2_24", "value_ETGSPS_M_6", "value_ETGSPS_M_10", "value_ETGSPS_M_13", "value_ETGSPS_M_16", "value_ETGSPS_M_3"))) %>% select(!ends_with(c("_A1_1")))
+fa_sample1_dim_26 <- fa(r = questionnaire_vars_26, nfactors = 4, n.obs = nrow(questionnaire_vars_26), rotate = "oblimin")
+fa_table(fa_sample1_dim_26)
+```
+```{r Exploratory Factor Analysis 27 (EFA)}
+questionnaire_vars_27 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16", "value_ETGSPS_A1_19", "value_ETGSPS_A2_21", "value_ETGSPS_A2_25", "value_ETGSPS_A2_22", "value_ETGSPS_A2_20", "value_ETGSPS_M_12", "value_ETGSPS_A2_24", "value_ETGSPS_M_6", "value_ETGSPS_M_10", "value_ETGSPS_M_13", "value_ETGSPS_M_16", "value_ETGSPS_M_3"))) %>% select(!ends_with(c("_A1_1", "_A1_2")))
+fa_sample1_dim_27 <- fa(r = questionnaire_vars_27, nfactors = 4, n.obs = nrow(questionnaire_vars_27), rotate = "oblimin")
+fa_table(fa_sample1_dim_27)
+```
+```{r Exploratory Factor Analysis 28 (EFA)}
+questionnaire_vars_28 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16", "value_ETGSPS_A1_19", "value_ETGSPS_A2_21", "value_ETGSPS_A2_25", "value_ETGSPS_A2_22", "value_ETGSPS_A2_20", "value_ETGSPS_M_12", "value_ETGSPS_A2_24", "value_ETGSPS_M_6", "value_ETGSPS_M_10", "value_ETGSPS_M_13", "value_ETGSPS_M_16", "value_ETGSPS_M_3", "value_ETGSPS_A1_10"))) %>% select(!ends_with(c("_A1_1", "_A1_2")))
+fa_sample1_dim_28 <- fa(r = questionnaire_vars_28, nfactors = 4, n.obs = nrow(questionnaire_vars_28), rotate = "oblimin")
+fa_table(fa_sample1_dim_28)
+```
+```{r Exploratory Factor Analysis 30 (EFA)}
+questionnaire_vars_30 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16", "value_ETGSPS_A1_19", "value_ETGSPS_A2_21", "value_ETGSPS_A2_25", "value_ETGSPS_A2_22", "value_ETGSPS_A2_20", "value_ETGSPS_M_12", "value_ETGSPS_A2_24", "value_ETGSPS_M_6", "value_ETGSPS_M_10", "value_ETGSPS_M_13", "value_ETGSPS_M_16", "value_ETGSPS_M_3", "value_ETGSPS_A1_10", "value_ETGSPS_M_5"))) %>% select(!ends_with(c("_A1_1", "_A1_2")))
+fa_sample1_dim_30 <- fa(r = questionnaire_vars_30, nfactors = 4, n.obs = nrow(questionnaire_vars_30), rotate = "oblimin")
+fa_table(fa_sample1_dim_30)
+```
+```{r Exploratory Factor Analysis 31 (EFA)}
+questionnaire_vars_31 <- questionnaire_vars %>% select(starts_with("value_ETGSPS")) %>% select(!starts_with(c("value_ETGSPS_A2_23", "value_ETGSPS_LO2_11", "value_ETGSPS_A1_14", "value_ETGSPS_A2_26", "value_ETGSPS_M_14", "value_ETGSPS_A1_18", "value_ETGSPS_A1_3", "value_ETGSPS_A1_17", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_5", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_16", "value_ETGSPS_A1_19", "value_ETGSPS_A2_21", "value_ETGSPS_A2_25", "value_ETGSPS_A2_22", "value_ETGSPS_A2_20", "value_ETGSPS_M_12", "value_ETGSPS_A2_24", "value_ETGSPS_M_6", "value_ETGSPS_M_10", "value_ETGSPS_M_13", "value_ETGSPS_M_16", "value_ETGSPS_M_3", "value_ETGSPS_A1_10", "value_ETGSPS_M_5", "value_ETGSPS_A1_11"))) %>% select(!ends_with(c("_A1_1", "_A1_2")))
+fa_sample1_dim_31 <- fa(r = questionnaire_vars_31, nfactors = 4, n.obs = nrow(questionnaire_vars_31), rotate = "oblimin")
+fa_table(fa_sample1_dim_31)
+
+round(min(fa_sample1_dim_31$Phi), digits = 2)
+round(Rfast::nth(fa_sample1_dim_31$Phi, 4, descending = T), digits = 2)
+```
+
+```{r Network Analysis}
+data.network = questionnaire2_vars_renames%>% 
+  select(c("M_1", "M_2", "M_3", "M_4", "M_5", "M_6", "M_7", "M_8", "M_9", "LO_P1", "LO_P2", "LO_P3", "LO_P4", "LO_P5", "LO_P6", "LO_P7","LO_C1", "LO_C2", "LO_C3", "LO_C4", "LO_C5", "LO_C6", "A_1", "A_2", "A_3", "A_4", "A_5", "A_6", "A_7"))
+
+# Spearman rank correlation
+cor.network = data.network %>%
+  cor(method = "spearman")
+
+data.network <- data.matrix(data.network)
+groups <- list(c(1,2,3,4,5,6,7,8,9),
+               c(10,11,12,13,14,15,16),
+               c(17,18,19,20,21,22),
+               c(23,24,25,26,27,28,29))
+
+#node predictability
+type=rep('g', 29)
+fit1 <- mgm(data.network, type = type, level = rep(1,29))
+pred1 <- predict(fit1, data.network)
+pred1$error
+pred1$errors$R2 %>% mean
+round(mean(pred1$errors$R2),digits=2)
+
+# estimate gaussian graphical model using spearman correlations
+network.es <- estimateNetwork(data.network, default="EBICglasso", corMethod = "cor", threshold = TRUE, corArgs = list(method = "spearman", use = "pairwise.complete.obs"))
+
+#visualize network with original data
+graph1 <- plot(network.es,labels = TRUE, nodeNames= names(data.network), pie = pred1$errors$R2,layout="spring", groups=groups, color=c("#d7191c","#2c7bb6","#FFFF00","#99D8C9"), legend.cex= 0.5)
+qgraph(graph1)
+
+#graph1 weight matrix
+graph1mat <- getWmat(graph1)
+
+#mean graph1 weight matrix
+mean(graph1mat)
+round(mean(graph1mat),digits=2)
+round(max(graph1mat),digits=2)
+
+#walktrap algorithm
+glasso.ebic <-EBICglasso(S=cor.network, n = nrow(data.network), threshold = TRUE)
+graph.glasso <-as.igraph(qgraph(glasso.ebic, layout = "spring", vsize = 3))
+wc<- walktrap.community(graph.glasso)
+n.dim <- max(wc$membership) 
+
+# Network centrality plot
+graph1_cp <- centralityPlot(graph1) 
+cent <- as.data.frame(scale(centrality(graph1)$InDegree))
+cent <- mutate(cent, id = rownames(cent))
+colnames(cent) <- c("1", "ETGSPS_Item")
+cent$ETGSPS_Item = as.numeric(cent$ETGSPS_Item)
+cent_long <- cent %>% 
+  pivot_longer(cols = -starts_with("ETGSPS_Item"),
+               names_to = c('variable'))
+
+data.network_frame <- data.frame(data.network)
+strengthplot <- ggplot(data=cent_long, aes(x=ETGSPS_Item, y=value, group=1)) +
+  geom_line() +
+  geom_point(shape = 20, fill = "black", size = 2, stroke = 1) +
+  xlab(" ") + ylab("Centrality") +
+  scale_y_continuous(limits = c(-3, 3)) + 
+  scale_x_discrete(limits=c(1:29), 
+                   labels = c((names(data.network_frame)))) +
+  theme_bw() +
+  theme(panel.grid.minor=element_blank(), axis.text.x = element_text(angle = 45, hjust = 1))
+
+
+# stabilility bootstrapping procedure
+boot1 <- bootnet(network.es, ncores=4, nboots=5000)                
+boot2 <- bootnet(network.es, ncores=4, nboots=5000, type="case")
+
+# Edge weight bootstrap
+fig3 <- plot(boot1, labels = FALSE, order = "sample")
+boot3 <- plot(boot1, "edge", plot = "difference", onlyNonZero = TRUE, order = "sample")
+
+# bootstrapped difference test indicating whether node x is significantly more central than node y 
+differenceTest(boot1, 1 ---3, 4 ---5, "strength")
+
+# significant differences between nodes strength
+fig.4 <- plot(boot1, "strength", order="sample", labels=TRUE) 
+
+# Centrality Bootstrap
+plot(boot2)
+cs1 <- corStability(boot2)
+round(cs1["strength"],digits = 2)[[1]]
+
+plot(graph1)
+plot(graph1_cp)
+plot(boot1, labels = TRUE, order = "sample")
+```
+
+```{r correlation procedure}
+correlation_tab2_ETGSPS <- corx::corx(as.matrix(select(questionnaire2_vars_renames, starts_with(c("M_1", "M_2", "M_3", "M_4", "M_5", "M_6", "M_7", "M_8", "M_9", "LO_P1", "LO_P2", "LO_P3", "LO_P4", "LO_P5", "LO_P6", "LO_P7","LO_C1", "LO_C2", "LO_C3", "LO_C4", "LO_C5", "LO_C6", "A_1", "A_2", "A_3", "A_4", "A_5", "A_6", "A_7")))),
+                              p_adjust = "bonferroni",
+                              triangle = "lower",
+                              method = "spearman"
+                              )$apa
+
+questionnaire2_vars_A <- select(questionnaire2_vars, starts_with(c("value_ETGSPS_A")))
+questionnaire2_vars_M <- select(questionnaire2_vars, starts_with(c("value_ETGSPS_M")))
+questionnaire2_vars_LO1 <- select(questionnaire2_vars, starts_with(c("value_ETGSPS_LO1_1", "value_ETGSPS_LO1_2", "value_ETGSPS_LO1_3", "value_ETGSPS_LO2_5", "value_ETGSPS_LO2_8", "value_ETGSPS_LO2_9", "value_ETGSPS_LO2_10")))
+questionnaire2_vars_LO2 <- select(questionnaire2_vars, starts_with(c("value_ETGSPS_LO2_4", "value_ETGSPS_LO2_6", "value_ETGSPS_LO2_7", "value_ETGSPS_LO2_11", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_13" )))
+IRCA2_ETGSPS_A <- psych::alpha(questionnaire2_vars_A)
+IRCA2_ETGSPS_M <- psych::alpha(questionnaire2_vars_M)
+IRCA2_ETGSPS_LO1 <- psych::alpha(questionnaire2_vars_LO1)
+IRCA2_ETGSPS_LO2 <- psych::alpha(questionnaire2_vars_LO2)
+IRMO2_ETGSPS_A <- psych::omega(questionnaire2_vars_A)
+IRMO2_ETGSPS_M <- psych::omega(questionnaire2_vars_M)
+IRMO2_ETGSPS_LO1 <- psych::omega(questionnaire2_vars_LO1)
+IRMO2_ETGSPS_LO2 <- psych::omega(questionnaire2_vars_LO2)
+
+IRCA2_ETGSPS <- psych::alpha(questionnaire2_vars_renames)
+IRMO2_ETGSPS <- psych::omega(m = select(questionnaire2_vars, starts_with(c("value_ETGSPS_"))), nfactors = 4)
+skew.kurt.ETGSPS2=describe(x = select(questionnaire2_vars, starts_with("value_ETGSPS_")))
+
+# selecting mean,
+M=round(IRCA2_ETGSPS$item.stats$mean,digits = 2)
+# selecting SD
+SD=round(IRCA2_ETGSPS$item.stats$sd,digits = 2)
+# selecting ITC item-total correlation
+ITC=round(IRCA2_ETGSPS$item.stats$r.cor,digits = 2)
+# selecting skewness
+Skewness=round(skew.kurt.ETGSPS2$skew,digits = 2)
+# selecting kurtosis
+kurtosis=round(skew.kurt.ETGSPS2$kurtosis, digits = 2)
+ETGSPS.items.des=cbind(correlation_tab2_ETGSPS,M,SD,ITC,Skewness,kurtosis) 
+
+
+ETGSPS.items.des_table <- ETGSPS.items.des %>% 
+  as_tibble(rownames = NA) %>% 
+     mutate_all(~(replace(., is.na(.), ""))) %>% 
+  as_huxtable(add_colnames = F) %>% 
+  apa_table(
+          caption = "Item statistic of ETGSPS items and inter-item polychoric correlations", 
+          note = "* p < 0.05; ** p < 0.01; *** p < 0.001, M = Mean, SD = Standard Deviation, ITC = Item-total correlation corrected for scale reliability and item overlap")
+```
+
+```{r Confirmatory Factory Analysis (CFA)}
+questionnaire2_vars_renames <- questionnaire2_vars
+
+questionnaire2_vars_renames <- questionnaire2_vars_renames %>% 
+  rename("A_1" = "value_ETGSPS_A1_1",
+         "A_2" = "value_ETGSPS_A1_2",
+         "A_3" = "value_ETGSPS_A1_3",
+         "A_4" = "value_ETGSPS_A1_4",
+         "A_5" = "value_ETGSPS_A1_5",
+         "A_6" = "value_ETGSPS_A1_6",
+         "A_7" = "value_ETGSPS_A1_7"
+         )
+questionnaire2_vars_renames <- questionnaire2_vars_renames %>% 
+  rename("M_1" = "value_ETGSPS_M_1",
+         "M_2" = "value_ETGSPS_M_2",
+         "M_3" = "value_ETGSPS_M_3",
+         "M_4" = "value_ETGSPS_M_4",
+         "M_5" = "value_ETGSPS_M_5",
+         "M_6" = "value_ETGSPS_M_6",
+         "M_7" = "value_ETGSPS_M_7",
+         "M_8" = "value_ETGSPS_M_8",
+         "M_9" = "value_ETGSPS_M_9"
+         )
+
+questionnaire2_vars_renames <- questionnaire2_vars_renames %>% 
+  rename("LO_P1" = "value_ETGSPS_LO1_1",
+         "LO_P2" = "value_ETGSPS_LO1_2",
+         "LO_P3" = "value_ETGSPS_LO1_3",
+         "LO_P4" = "value_ETGSPS_LO2_5",
+         "LO_P5" = "value_ETGSPS_LO2_8",
+         "LO_P6" = "value_ETGSPS_LO2_9",
+         "LO_P7" = "value_ETGSPS_LO2_10"
+         )
+questionnaire2_vars_renames <- questionnaire2_vars_renames %>% 
+  rename("LO_C1" = "value_ETGSPS_LO2_4",
+         "LO_C2" = "value_ETGSPS_LO2_6",
+         "LO_C3" = "value_ETGSPS_LO2_7",
+         "LO_C4" = "value_ETGSPS_LO2_11",
+         "LO_C5" = "value_ETGSPS_LO2_12",
+         "LO_C6" = "value_ETGSPS_LO2_13",
+         )
+
+
+four.fac.mod = "Applicability =~ A_1 + A_2 + A_3 + A_4 + A_5 + A_6 + A_7 
+                Motivation =~ M_1 + M_2 + M_3 + M_4 + M_5 + M_6 + M_7 + M_8 + M_9 
+                LO_performance =~ LO_P1 + LO_P2 + LO_P3 + LO_P4 + LO_P5 + LO_P6 + LO_P7
+                LO_competence =~ LO_C1 + LO_C2 + LO_C3 + LO_C4 + LO_C5 + LO_C6"
+
+ETGSPS.four.sem = sem(model = four.fac.mod, data = questionnaire2_vars_renames, std.lv=T, ordered = FALSE, estimator = "MLR")
+ETGSPS.four.sum=summary(ETGSPS.four.sem, rsquare=T, standardized=T, fit.measures=T)
+parameterestimates(ETGSPS.four.sem, standardized = T)
+modificationindices(ETGSPS.four.sem, sort. = T)
+fitmeasures(ETGSPS.four.sem)
+ETGSPS.four.fac.resid = resid(ETGSPS.four.sem, "cor")
+
+mod.fit.indicies_four=c("Original four factor model", as.table(fitMeasures(ETGSPS.four.sem)[c('chisq', 'df', 'pvalue','cfi',"tli",'rmsea',"rmsea.ci.lower","rmsea.ci.upper", 'srmr')]) %>% round(digits = 3)) %>% t()
+```
+
+```{r Confirmatory Factory Analysis (CFA) - FIGURE}
+library(semPlot)
+
+semPaths(ETGSPS.four.sem,
+         layout = "tree3", whatLabels = "std",
+         residuals = TRUE, thresholds = FALSE, edge.label.position = 0.65, edge.label.margin=-0.085,
+         edge.label.cex = 0.62, fade = FALSE,
+         intercepts = FALSE, rotation = 2,
+         nCharNodes = 0, style = "OpenMx", width = 17, height = 20,
+         sizeLat = 12.5, cardinal = "lat cov", curvePivot = TRUE,
+         sizeMan = 7, edge.color = "black", label.scale = TRUE, sizeMan2 = 1.7, exoCov = FALSE
+         )
+```
+
+```{r Confirmatory Factory Analysis (CFA)}
+three.fac.mod.three.sub.dim = 
+"Applicability =~ value_ETGSPS_A1_1 + value_ETGSPS_A1_2 + value_ETGSPS_A1_3 + value_ETGSPS_A1_4 + value_ETGSPS_A1_5 + value_ETGSPS_A1_6 + value_ETGSPS_A1_7 
+Motivation =~ value_ETGSPS_M_1 + value_ETGSPS_M_2 + value_ETGSPS_M_3 + value_ETGSPS_M_4 + value_ETGSPS_M_5 + value_ETGSPS_M_6 + value_ETGSPS_M_7 + value_ETGSPS_M_8 + value_ETGSPS_M_9 
+learning_outcomes_total =~ value_ETGSPS_LO1_1 + value_ETGSPS_LO1_2 + value_ETGSPS_LO1_3 + value_ETGSPS_LO2_5 + value_ETGSPS_LO2_8 + value_ETGSPS_LO2_9 + value_ETGSPS_LO2_10 + value_ETGSPS_LO2_4 + value_ETGSPS_LO2_6 + value_ETGSPS_LO2_7 + value_ETGSPS_LO2_11 + value_ETGSPS_LO2_12 + value_ETGSPS_LO2_13"
+
+ETGSPS.three.sem.two.sub.dim = sem(model = three.fac.mod.three.sub.dim, data = questionnaire2_vars, std.lv=T, ordered = FALSE, estimator = "MLR")
+ETGSPS.three.sum.two.sub.dim=summary(ETGSPS.three.sem.two.sub.dim, rsquare=T, standardized=T, fit.measures=T)
+parameterestimates(ETGSPS.three.sem.two.sub.dim, standardized = T)
+modificationindices(ETGSPS.three.sem.two.sub.dim, sort. = T)
+fitmeasures(ETGSPS.three.sem.two.sub.dim)
+ETGSPS.three.fac.resid = resid(ETGSPS.three.sem.two.sub.dim, "cor")
+
+mod.fit.indicies_three=c("Original three factor model", as.table(fitMeasures(ETGSPS.three.sem.two.sub.dim)[c('chisq', 'df', 'pvalue','cfi',"tli",'rmsea',"rmsea.ci.lower","rmsea.ci.upper", 'srmr')]) %>% round(digits = 3)) %>% t()
+```
+
+```{r Confirmatory Factory Analysis (CFA)}
+four.fac.mod.biFactor.sub.dim = "
+Applicability =~ value_ETGSPS_A1_1 + value_ETGSPS_A1_2 + value_ETGSPS_A1_3 + value_ETGSPS_A1_4 + value_ETGSPS_A1_5 + value_ETGSPS_A1_6 + value_ETGSPS_A1_7 
+Motivation =~ value_ETGSPS_M_1 + value_ETGSPS_M_2 + value_ETGSPS_M_3 + value_ETGSPS_M_4 + value_ETGSPS_M_5 + value_ETGSPS_M_6 + value_ETGSPS_M_7 + value_ETGSPS_M_8 + value_ETGSPS_M_9 
+# Two factors of language outcomes
+Learning_Outcomes_practical_performance =~ value_ETGSPS_LO1_1 + value_ETGSPS_LO1_2 + value_ETGSPS_LO1_3 + value_ETGSPS_LO2_5 + value_ETGSPS_LO2_8 + value_ETGSPS_LO2_9 + value_ETGSPS_LO2_10
+Learning_Outcomes_theoretical_knowledge =~ value_ETGSPS_LO2_4 + value_ETGSPS_LO2_6 + value_ETGSPS_LO2_7 + value_ETGSPS_LO2_11 + value_ETGSPS_LO2_12 + value_ETGSPS_LO2_13
+
+# Bi-factror model
+Total_learning_outcomes =~ Learning_Outcomes_practical_performance + Learning_Outcomes_theoretical_knowledge
+Learning_Outcomes_practical_performance ~~ 1*Learning_Outcomes_theoretical_knowledge
+"
+
+ETGSPS.biFactor.sem.two.sub.dim = sem(model = four.fac.mod.biFactor.sub.dim, data = questionnaire2_vars, std.lv=T, ordered = FALSE, estimator = "MLR")
+ETGSPS.biFactor.sum.two.sub.dim=summary(ETGSPS.biFactor.sem.two.sub.dim, rsquare=T, standardized=T, fit.measures=T)
+parameterestimates(ETGSPS.biFactor.sem.two.sub.dim, standardized = T)
+modificationindices(ETGSPS.biFactor.sem.two.sub.dim, sort. = T)
+fitmeasures(ETGSPS.biFactor.sem.two.sub.dim)
+ETGSPS.biFactor.fac.resid = resid(ETGSPS.biFactor.sem.two.sub.dim, "cor")
+
+mod.fit.indicies_bifa=c("Original biFactor factor model", as.table(fitMeasures(ETGSPS.biFactor.sem.two.sub.dim)[c('chisq', 'df', 'pvalue','cfi',"tli",'rmsea',"rmsea.ci.lower","rmsea.ci.upper", 'srmr')]) %>% round(digits = 3)) %>% t()
+```
+
+```{r retest data filtering}
+retest_data_wide_expro <- retest_data_wide_expro %>%
+    mutate(across(starts_with(c("value_ETGSPS_")), ~as.numeric(.)),)
+
+#Filtering low quality respondents based on weight
+retest_data_wide_expro$value_vaha1 <- as.numeric(retest_data_wide_expro$value_vaha1)
+retest_data_wide_expro$value_vaha2 <- as.numeric(retest_data_wide_expro$value_vaha2)
+retest_data_wide_expro$weight.diff = (retest_data_wide_expro$value_vaha1 - retest_data_wide_expro$value_vaha2)
+retest_data_wide_expro_good_awhd <- retest_data_wide_expro %>%
+  filter(weight.diff >= -2 & weight.diff <= 2 | is.na(weight.diff))
+retest_data_wide_expro_good_awhd <- subset(retest_data_wide_expro_good_awhd, select = -c(weight.diff))
+
+#Filtering low quality respondents based on height
+retest_data_wide_expro_good_awhd$value_vyska1 <- as.numeric(retest_data_wide_expro_good_awhd$value_vyska1)
+retest_data_wide_expro_good_awhd$value_vyska2 <- as.numeric(retest_data_wide_expro_good_awhd$value_vyska2)
+retest_data_wide_expro_good_awhd$height.diff = (retest_data_wide_expro_good_awhd$value_vyska1 - retest_data_wide_expro_good_awhd$value_vyska2)
+retest_data_wide_expro_good_awhd <- retest_data_wide_expro_good_awhd %>%
+  filter(height.diff >= -2 & height.diff <= 2 | is.na(height.diff))
+retest_data_wide_expro_good_awhd <- subset(retest_data_wide_expro_good_awhd, select = -c(height.diff))
+
+#Filtering low quality respondents based on age and year of birth
+retest_data_wide_expro_good_awhd$value_Age <- as.numeric(retest_data_wide_expro_good_awhd$value_Age)
+retest_data_wide_expro_good_awhd$value_rok_narozeni <- as.numeric(retest_data_wide_expro_good_awhd$value_rok_narozeni)
+retest_data_wide_expro_good_awhd$value_mesic_narozeni <- as.numeric(retest_data_wide_expro_good_awhd$value_mesic_narozeni)
+retest_data_wide_expro_good_awhd <- retest_data_wide_expro_good_awhd %>%
+  filter((2023 - value_rok_narozeni - value_Age) >= -2 & (2023 - value_rok_narozeni - value_Age) <= 2)
+
+#Filtering low quality respondents based on questionnaire duration
+retest_data_wide_expro_good_awhd$value_questionnaire_duration <- as.numeric(retest_data_wide_expro_good_awhd$value_questionnaire_duration)
+retest_data_wide_expro_good_awhd <- retest_data_wide_expro_good_awhd %>%
+  filter(value_questionnaire_duration >= 300 | value_questionnaire_duration == 0 | is.na(value_questionnaire_duration))
+
+#Filtering respondents based on years of teaching practice, country of origin, education, and education level
+retest_data_wide_expro_gamification_use  <- retest_data_wide_expro_good_awhd %>%
+  filter(value_Country == 1)
+retest_data_wide_expro_gamification_use  <- retest_data_wide_expro_gamification_use %>%
+  filter(value_Education > 2)
+retest_data_wide_expro_gamification_use  <- retest_data_wide_expro_gamification_use %>%
+  filter(value_Education_level_teaching > 2)
+retest_data_wide_expro_gamification_use  <- retest_data_wide_expro_gamification_use %>%
+  filter(value_Year_of_teach_eng > 0 | is.na(value_Year_of_teach_eng))
+
+#Filtering low quality respondents based on page duration for ETGSPS subscales
+retest_data_wide_expro_gamification_use <- retest_data_wide_expro_gamification_use %>%
+  filter((duration_ETGSPS_A1_1 + duration_ETGSPS_M_1 + duration_ETGSPS_LO1_1 + duration_ETGSPS_LO2_4 + duration_ETGSPS_A2_20) >= 180)
+
+#Filtering low quality respondents based on weight, height, age, year of birth comparison between sample_1 and retest data 
+retest_sample_data_awhd_comparison <- merge(retest_data_wide_expro_gamification_use, sample1_data_wide_expro_gamification_use, by = "code")
+retest_sample_data_awhd_comparison <- retest_sample_data_awhd_comparison %>%
+  filter((value_vaha1.x - value_vaha1.y) >= -2 & (value_vaha1.x - value_vaha1.y) <= 2)
+retest_sample_data_awhd_comparison <- retest_sample_data_awhd_comparison %>%
+  filter((value_vyska1.x - value_vyska1.y) >= -2 & (value_vyska1.x - value_vyska1.y) <= 2)
+retest_sample_data_awhd_comparison <- retest_sample_data_awhd_comparison %>%
+  filter((value_Age.x - value_Age.y) >= -2 & (value_Age.x - value_Age.y) <= 2)
+retest_sample_data_awhd_comparison <- retest_sample_data_awhd_comparison %>%
+  filter((value_rok_narozeni.x - value_rok_narozeni.y) >= -2 & (value_rok_narozeni.x - value_rok_narozeni.y) <= 2)
+
+#Separating respondents on 14 and 28 week samples with 2 day tolerance 
+retest_sample_data_awhd_comparison$finish.diff <- difftime(retest_sample_data_awhd_comparison$value_questionnaire_finished.x, retest_sample_data_awhd_comparison$value_questionnaire_finished.y, units = "days")
+retest_sample_data_awhd_comparison$finish.diff <- as.numeric(retest_sample_data_awhd_comparison$finish.diff)
+retest_sample_data_month_comparison <- retest_sample_data_awhd_comparison %>%
+  filter(finish.diff >= 27 & finish.diff <= 30)
+retest_sample_data_week_comparison <- retest_sample_data_awhd_comparison %>%
+  filter(finish.diff >= 13 & finish.diff <= 16)
+retest_sample_data_month_comparison <- subset(retest_sample_data_month_comparison, select = -c(finish.diff))
+retest_sample_data_week_comparison <- subset(retest_sample_data_week_comparison, select = -c(finish.diff))
+```
+
+```{r Test-retest reliability}
+icc.ETGSPS1 = retest_sample_data_month_comparison %>% 
+  select(ends_with(c("value_ETGSPS_M_1.x", "value_ETGSPS_M_2.x", "value_ETGSPS_M_3.x", "value_ETGSPS_M_4.x", "value_ETGSPS_M_5.x", "value_ETGSPS_M_6.x", "value_ETGSPS_M_7.x", "value_ETGSPS_M_8.x", "value_ETGSPS_M_9.x", "value_ETGSPS_M_10.x", "value_ETGSPS_M_11.x", "value_ETGSPS_M_12.x", "value_ETGSPS_M_13.x", "value_ETGSPS_M_14.x", "value_ETGSPS_M_15.x", "value_ETGSPS_M_16.x", "value_ETGSPS_M_17.x", "value_ETGSPS_LO1_1.x", "value_ETGSPS_LO1_2.x", "value_ETGSPS_LO1_3.x", "value_ETGSPS_LO2_4.x", "value_ETGSPS_LO2_5.x", "value_ETGSPS_LO2_6.x", "value_ETGSPS_LO2_7.x", "value_ETGSPS_LO2_8.x", "value_ETGSPS_LO2_9.x", "value_ETGSPS_LO2_10.x", "value_ETGSPS_LO2_11.x", "value_ETGSPS_LO2_12.x", "value_ETGSPS_LO2_13.x", "value_ETGSPS_LO2_14.x", "value_ETGSPS_LO2_15.x", "value_ETGSPS_LO2_16.x","value_ETGSPS_A1_1.x", "value_ETGSPS_A1_2.x", "value_ETGSPS_A1_3.x", "value_ETGSPS_A1_4.x", "value_ETGSPS_A1_5.x", "value_ETGSPS_A1_6.x", "value_ETGSPS_A1_7.x", "value_ETGSPS_A1_8.x", "value_ETGSPS_A1_9.x", "value_ETGSPS_A1_10.x", "value_ETGSPS_A1_11.x", "value_ETGSPS_A1_12.x", "value_ETGSPS_A1_13.x", "value_ETGSPS_A1_14.x", "value_ETGSPS_A1_15.x", "value_ETGSPS_A1_16.x", "value_ETGSPS_A1_17.x", "value_ETGSPS_A1_18.x", "value_ETGSPS_A1_19.x", "value_ETGSPS_A2_20.x", "value_ETGSPS_A2_21.x", "value_ETGSPS_A2_22.x", "value_ETGSPS_A2_23.x", "value_ETGSPS_A2_24.x", "value_ETGSPS_A2_25.x", "value_ETGSPS_A2_26.x", "value_ETGSPS_M_1.y", "value_ETGSPS_M_2.y", "value_ETGSPS_M_3.y", "value_ETGSPS_M_4.y", "value_ETGSPS_M_5.y", "value_ETGSPS_M_6.y", "value_ETGSPS_M_7.y", "value_ETGSPS_M_8.y", "value_ETGSPS_M_9.y", "value_ETGSPS_M_10.y", "value_ETGSPS_M_11.y", "value_ETGSPS_M_12.y", "value_ETGSPS_M_13.y", "value_ETGSPS_M_14.y", "value_ETGSPS_M_15.y", "value_ETGSPS_M_16.y", "value_ETGSPS_M_17.y", "value_ETGSPS_LO1_1.y", "value_ETGSPS_LO1_2.y", "value_ETGSPS_LO1_3.y", "value_ETGSPS_LO2_4.y", "value_ETGSPS_LO2_5.y", "value_ETGSPS_LO2_6.y", "value_ETGSPS_LO2_7.y", "value_ETGSPS_LO2_8.y", "value_ETGSPS_LO2_9.y", "value_ETGSPS_LO2_10.y", "value_ETGSPS_LO2_11.y", "value_ETGSPS_LO2_12.y", "value_ETGSPS_LO2_13.y", "value_ETGSPS_LO2_14.y", "value_ETGSPS_LO2_15.y", "value_ETGSPS_LO2_16.y","value_ETGSPS_A1_1.y", "value_ETGSPS_A1_2.y", "value_ETGSPS_A1_3.y", "value_ETGSPS_A1_4.y", "value_ETGSPS_A1_5.y", "value_ETGSPS_A1_6.y", "value_ETGSPS_A1_7.y", "value_ETGSPS_A1_8.y", "value_ETGSPS_A1_9.y", "value_ETGSPS_A1_10.y", "value_ETGSPS_A1_11.y", "value_ETGSPS_A1_12.y", "value_ETGSPS_A1_13.y", "value_ETGSPS_A1_14.y", "value_ETGSPS_A1_15.y", "value_ETGSPS_A1_16.y", "value_ETGSPS_A1_17.y", "value_ETGSPS_A1_18.y", "value_ETGSPS_A1_19.y", "value_ETGSPS_A2_20.y", "value_ETGSPS_A2_21.y", "value_ETGSPS_A2_22.y", "value_ETGSPS_A2_23.y", "value_ETGSPS_A2_24.y", "value_ETGSPS_A2_25.y", "value_ETGSPS_A2_26.y")))%>% irr::icc(model = "twoway",type = "agreement", unit= "average")
+icc.ETGSPS1
+
+icc.ETGSPS2 = retest_sample_data_week_comparison %>% 
+  select(ends_with(c("value_ETGSPS_M_1.x", "value_ETGSPS_M_2.x", "value_ETGSPS_M_3.x", "value_ETGSPS_M_4.x", "value_ETGSPS_M_5.x", "value_ETGSPS_M_6.x", "value_ETGSPS_M_7.x", "value_ETGSPS_M_8.x", "value_ETGSPS_M_9.x", "value_ETGSPS_M_10.x", "value_ETGSPS_M_11.x", "value_ETGSPS_M_12.x", "value_ETGSPS_M_13.x", "value_ETGSPS_M_14.x", "value_ETGSPS_M_15.x", "value_ETGSPS_M_16.x", "value_ETGSPS_M_17.x", "value_ETGSPS_LO1_1.x", "value_ETGSPS_LO1_2.x", "value_ETGSPS_LO1_3.x", "value_ETGSPS_LO2_4.x", "value_ETGSPS_LO2_5.x", "value_ETGSPS_LO2_6.x", "value_ETGSPS_LO2_7.x", "value_ETGSPS_LO2_8.x", "value_ETGSPS_LO2_9.x", "value_ETGSPS_LO2_10.x", "value_ETGSPS_LO2_11.x", "value_ETGSPS_LO2_12.x", "value_ETGSPS_LO2_13.x", "value_ETGSPS_LO2_14.x", "value_ETGSPS_LO2_15.x", "value_ETGSPS_LO2_16.x","value_ETGSPS_A1_1.x", "value_ETGSPS_A1_2.x", "value_ETGSPS_A1_3.x", "value_ETGSPS_A1_4.x", "value_ETGSPS_A1_5.x", "value_ETGSPS_A1_6.x", "value_ETGSPS_A1_7.x", "value_ETGSPS_A1_8.x", "value_ETGSPS_A1_9.x", "value_ETGSPS_A1_10.x", "value_ETGSPS_A1_11.x", "value_ETGSPS_A1_12.x", "value_ETGSPS_A1_13.x", "value_ETGSPS_A1_14.x", "value_ETGSPS_A1_15.x", "value_ETGSPS_A1_16.x", "value_ETGSPS_A1_17.x", "value_ETGSPS_A1_18.x", "value_ETGSPS_A1_19.x", "value_ETGSPS_A2_20.x", "value_ETGSPS_A2_21.x", "value_ETGSPS_A2_22.x", "value_ETGSPS_A2_23.x", "value_ETGSPS_A2_24.x", "value_ETGSPS_A2_25.x", "value_ETGSPS_A2_26.x", "value_ETGSPS_M_1.y", "value_ETGSPS_M_2.y", "value_ETGSPS_M_3.y", "value_ETGSPS_M_4.y", "value_ETGSPS_M_5.y", "value_ETGSPS_M_6.y", "value_ETGSPS_M_7.y", "value_ETGSPS_M_8.y", "value_ETGSPS_M_9.y", "value_ETGSPS_M_10.y", "value_ETGSPS_M_11.y", "value_ETGSPS_M_12.y", "value_ETGSPS_M_13.y", "value_ETGSPS_M_14.y", "value_ETGSPS_M_15.y", "value_ETGSPS_M_16.y", "value_ETGSPS_M_17.y", "value_ETGSPS_LO1_1.y", "value_ETGSPS_LO1_2.y", "value_ETGSPS_LO1_3.y", "value_ETGSPS_LO2_4.y", "value_ETGSPS_LO2_5.y", "value_ETGSPS_LO2_6.y", "value_ETGSPS_LO2_7.y", "value_ETGSPS_LO2_8.y", "value_ETGSPS_LO2_9.y", "value_ETGSPS_LO2_10.y", "value_ETGSPS_LO2_11.y", "value_ETGSPS_LO2_12.y", "value_ETGSPS_LO2_13.y", "value_ETGSPS_LO2_14.y", "value_ETGSPS_LO2_15.y", "value_ETGSPS_LO2_16.y","value_ETGSPS_A1_1.y", "value_ETGSPS_A1_2.y", "value_ETGSPS_A1_3.y", "value_ETGSPS_A1_4.y", "value_ETGSPS_A1_5.y", "value_ETGSPS_A1_6.y", "value_ETGSPS_A1_7.y", "value_ETGSPS_A1_8.y", "value_ETGSPS_A1_9.y", "value_ETGSPS_A1_10.y", "value_ETGSPS_A1_11.y", "value_ETGSPS_A1_12.y", "value_ETGSPS_A1_13.y", "value_ETGSPS_A1_14.y", "value_ETGSPS_A1_15.y", "value_ETGSPS_A1_16.y", "value_ETGSPS_A1_17.y", "value_ETGSPS_A1_18.y", "value_ETGSPS_A1_19.y", "value_ETGSPS_A2_20.y", "value_ETGSPS_A2_21.y", "value_ETGSPS_A2_22.y", "value_ETGSPS_A2_23.y", "value_ETGSPS_A2_24.y", "value_ETGSPS_A2_25.y", "value_ETGSPS_A2_26.y")))%>%
+    irr::icc(model = "twoway",type = "agreement", unit= "average")
+icc.ETGSPS2
+```
+
+```{r Measurement Invariance}
+selected_columns <- c("value_ETGSPS_M_1", "value_ETGSPS_M_2", "value_ETGSPS_M_3", "value_ETGSPS_M_4", "value_ETGSPS_M_5", "value_ETGSPS_M_6", "value_ETGSPS_M_7", "value_ETGSPS_M_8", "value_ETGSPS_M_9", "value_ETGSPS_LO1_1", "value_ETGSPS_LO1_2", "value_ETGSPS_LO1_3", "value_ETGSPS_LO2_4", "value_ETGSPS_LO2_5", "value_ETGSPS_LO2_6", "value_ETGSPS_LO2_7", "value_ETGSPS_LO2_8", "value_ETGSPS_LO2_9", "value_ETGSPS_LO2_10", "value_ETGSPS_LO2_11", "value_ETGSPS_LO2_12", "value_ETGSPS_LO2_13","value_ETGSPS_A1_1", "value_ETGSPS_A1_2", "value_ETGSPS_A1_3", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_6", "value_ETGSPS_A1_7", "value_Education_level_teaching")
+
+sample_invar <- sample2_data_wide_expro_gamification_use %>%
+  select(all_of(selected_columns)) %>%
+  na.omit() %>% 
+  mutate(value_Education_level_teaching = as.factor(value_Education_level_teaching),
+         value_Education_level_teaching = as.factor(ifelse(value_Education_level_teaching == 3, "Lower secondary","Secondary")))
+
+invar.ETGSPS = "Applicability =~ value_ETGSPS_A1_1 + value_ETGSPS_A1_2 + value_ETGSPS_A1_3 + value_ETGSPS_A1_4 + value_ETGSPS_A1_5 + value_ETGSPS_A1_6 + value_ETGSPS_A1_7 
+                Motivation =~ value_ETGSPS_M_1 + value_ETGSPS_M_2 + value_ETGSPS_M_3 + value_ETGSPS_M_4 + value_ETGSPS_M_5 + value_ETGSPS_M_6 + value_ETGSPS_M_7 + value_ETGSPS_M_8 + value_ETGSPS_M_9 
+                LO_performance =~ value_ETGSPS_LO1_1 + value_ETGSPS_LO1_2 + value_ETGSPS_LO1_3 + value_ETGSPS_LO2_5 + value_ETGSPS_LO2_8 + value_ETGSPS_LO2_9 + value_ETGSPS_LO2_10
+                LO_competence =~ value_ETGSPS_LO2_4 + value_ETGSPS_LO2_6 + value_ETGSPS_LO2_7 + value_ETGSPS_LO2_11 + value_ETGSPS_LO2_12 + value_ETGSPS_LO2_13"
+
+
+invar.tab=mitab(group1_nam = "Lower secondary",
+                group2_nam = "Secondary",
+                ordered = FALSE, 
+                model =invar.ETGSPS,
+                data = sample_invar, 
+                std.lv = FALSE,
+                meanstructure = TRUE, 
+                group = "value_Education_level_teaching",
+                yes_no_results = FALSE, 
+                estimator = "MLR", 
+                robust = FALSE, 
+                cfi.difference = TRUE,
+                rmsea.difference = TRUE
+                )
+
+invar.tab <- invar.tab %>% 
+  as_tibble()
+
+invar.tab_flex <- flextable(invar.tab)
+
+invar_flex <- invar.tab_flex %>% 
+  flextable::width(width = 1.2) %>% 
+  add_footer_lines("x2 = chi-square, df = degrees of freedom, CFI = Comparative Fit Index, TLI = Tucker-Lewis index, RMSEA = Root Mean Square Error of Approximation, CI = Confidence Interval, SRMR = Standardized Root Mean Square Residual") %>% 
+  set_caption("Invariance of ETGSPS measurements lower secondary and secondary education levels") %>% 
+  flextable::font(fontname = "Times New Roman", part = "all")
+
+sample1_invar_gamification <- sample1_data_wide_expro_gamification_use %>%
+  add_column(n_sample = "sample 1")
+sample2_invar_gamification <- sample2_data_wide_expro_gamification_use %>%
+  add_column(n_sample = "sample_2")
+
+sample2_invar_gamification <- sample2_invar_gamification %>%
+    mutate(across(starts_with(c("value_Gender")), ~as.numeric(.)),
+           )
+
+sample2_invar_gamification <- sample2_invar_gamification %>% 
+  rename("A_1" = "value_ETGSPS_A1_1",
+         "A_2" = "value_ETGSPS_A1_2",
+         "A_3" = "value_ETGSPS_A1_3",
+         "A_4" = "value_ETGSPS_A1_4",
+         "A_5" = "value_ETGSPS_A1_5",
+         "A_6" = "value_ETGSPS_A1_6",
+         "A_7" = "value_ETGSPS_A1_7"
+         )
+sample2_invar_gamification <- sample2_invar_gamification %>% 
+  rename("M_1" = "value_ETGSPS_M_1",
+         "M_2" = "value_ETGSPS_M_2",
+         "M_3" = "value_ETGSPS_M_3",
+         "M_4" = "value_ETGSPS_M_4",
+         "M_5" = "value_ETGSPS_M_5",
+         "M_6" = "value_ETGSPS_M_6",
+         "M_7" = "value_ETGSPS_M_7",
+         "M_8" = "value_ETGSPS_M_8",
+         "M_9" = "value_ETGSPS_M_9"
+         )
+
+sample2_invar_gamification <- sample2_invar_gamification %>% 
+  rename("LO_P1" = "value_ETGSPS_LO1_1",
+         "LO_P2" = "value_ETGSPS_LO1_2",
+         "LO_P3" = "value_ETGSPS_LO1_3",
+         "LO_P4" = "value_ETGSPS_LO2_5",
+         "LO_P5" = "value_ETGSPS_LO2_8",
+         "LO_P6" = "value_ETGSPS_LO2_9",
+         "LO_P7" = "value_ETGSPS_LO2_10"
+         )
+sample2_invar_gamification <- sample2_invar_gamification %>% 
+  rename("LO_C1" = "value_ETGSPS_LO2_4",
+         "LO_C2" = "value_ETGSPS_LO2_6",
+         "LO_C3" = "value_ETGSPS_LO2_7",
+         "LO_C4" = "value_ETGSPS_LO2_11",
+         "LO_C5" = "value_ETGSPS_LO2_12",
+         "LO_C6" = "value_ETGSPS_LO2_13",
+         )
+
+sample1_invar_gamification <- sample1_invar_gamification %>% 
+  rename("A_1" = "value_ETGSPS_A1_6",
+         "A_2" = "value_ETGSPS_A1_7",
+         "A_3" = "value_ETGSPS_A1_8",
+         "A_4" = "value_ETGSPS_A1_9",
+         "A_5" = "value_ETGSPS_A1_12",
+         "A_6" = "value_ETGSPS_A1_13",
+         "A_7" = "value_ETGSPS_A1_15"
+         )
+sample1_invar_gamification <- sample1_invar_gamification %>% 
+  rename("M_1" = "value_ETGSPS_M_1",
+         "M_2" = "value_ETGSPS_M_2",
+         "M_3" = "value_ETGSPS_M_4",
+         "M_4" = "value_ETGSPS_M_7",
+         "M_5" = "value_ETGSPS_M_8",
+         "M_6" = "value_ETGSPS_M_9",
+         "M_7" = "value_ETGSPS_M_11",
+         "M_8" = "value_ETGSPS_M_15",
+         "M_9" = "value_ETGSPS_M_17"
+         )
+
+sample1_invar_gamification <- sample1_invar_gamification %>% 
+  rename("LO_P1" = "value_ETGSPS_LO1_1",
+         "LO_P2" = "value_ETGSPS_LO1_2",
+         "LO_P3" = "value_ETGSPS_LO1_3",
+         "LO_P4" = "value_ETGSPS_LO2_6",
+         "LO_P5" = "value_ETGSPS_LO2_9",
+         "LO_P6" = "value_ETGSPS_LO2_10",
+         "LO_P7" = "value_ETGSPS_LO2_13"
+         )
+sample1_invar_gamification <- sample1_invar_gamification %>% 
+  rename("LO_C1" = "value_ETGSPS_LO2_4",
+         "LO_C2" = "value_ETGSPS_LO2_7",
+         "LO_C3" = "value_ETGSPS_LO2_8",
+         "LO_C4" = "value_ETGSPS_LO2_14",
+         "LO_C5" = "value_ETGSPS_LO2_15",
+         "LO_C6" = "value_ETGSPS_LO2_16",
+         )
+
+sample1_invar_gamification <- sample1_invar_gamification %>%
+    mutate(across(starts_with(c("n_sample")), ~as.factor(.)),
+           )
+
+sample2_invar_gamification <- sample2_invar_gamification %>%
+    mutate(across(starts_with(c("n_sample")), ~as.factor(.)),
+           )
+
+samples_all_invar_gamification <- bind_rows(sample1_invar_gamification, sample2_invar_gamification)
+
+selected_columns2 <- c("M_1", "M_2", "M_3", "M_4", "M_5", "M_6", "M_7", "M_8", "M_9", "LO_P1", "LO_P2", "LO_P3", "LO_P4", "LO_P5", "LO_P6", "LO_P7","LO_C1", "LO_C2", "LO_C3", "LO_C4", "LO_C5", "LO_C6", "A_1", "A_2", "A_3", "A_4", "A_5", "A_6", "A_7", "n_sample")
+
+sample_invar2 <- samples_all_invar_gamification %>%
+  select(all_of(selected_columns2)) %>%
+  na.omit()
+
+invar.ETGSPS2 = "Applicability =~ A_1 + A_2 + A_3 + A_4 + A_5 + A_6 + A_7 
+                Motivation =~ M_1 + M_2 + M_3 + M_4 + M_5 + M_6 + M_7 + M_8 + M_9 
+                LO_performance =~ LO_P1 + LO_P2 + LO_P3 + LO_P4 + LO_P5 + LO_P6 + LO_P7
+                LO_competence =~ LO_C1 + LO_C2 + LO_C3 + LO_C4 + LO_C5 + LO_C6"
+
+invar.tab2 =mitab(group1_nam = "Sample 1",
+                group2_nam = "Sample 2",
+                ordered = FALSE, 
+                model = invar.ETGSPS2,
+                data = sample_invar2, 
+                std.lv = FALSE,
+                meanstructure = TRUE, 
+                group = "n_sample",
+                yes_no_results = FALSE, 
+                estimator = "MLR", 
+                robust = FALSE, 
+                cfi.difference = TRUE,
+                rmsea.difference = TRUE
+                )
+invar.tab2 <- invar.tab2 %>% 
+  as_tibble()
+
+invar.tab_flex2 <- flextable(invar.tab2)
+
+invar_flex2 <- invar.tab_flex2 %>%
+  add_footer_lines("x2 = chi-square, df = degrees of freedom, CFI = Comparative Fit Index, TLI = Tucker-Lewis index, RMSEA = Root Mean Square Error of Approximation, CI = Confidence Interval, SRMR = Standardized Root Mean Square Residual") %>% 
+  set_caption("Invariance of ETGSPS measurements between sample 1 and 2") %>%
+  flextable::width(width = 1.2) %>% 
+  flextable::font(fontname = "Times New Roman", part = "all")
+```
+
+```{r Convergent and discriminant validity analysis}
+sample2_cor_data <- sample2_data_wide_expro_gamification_use %>% 
+  mutate(across(c("value_gpu_best_most","value_gpu_worst_least",
+                  "value_gpu_best_longest","value_gpu_worst_shortest",
+                  "value_frequency_of_use"), ~as.numeric(str_replace_all(., ",","."))),
+         ETGSPS_LO_C_sum = rowSums(across(c("value_ETGSPS_LO2_4" , "value_ETGSPS_LO2_6" , "value_ETGSPS_LO2_7" , 
+                             "value_ETGSPS_LO2_11" , "value_ETGSPS_LO2_12" , "value_ETGSPS_LO2_13"))),
+
+         ETGSPS_LO_P_sum = rowSums(across(c("value_ETGSPS_LO1_1" , "value_ETGSPS_LO1_2" , "value_ETGSPS_LO1_3",
+                                            "value_ETGSPS_LO2_5" ,"value_ETGSPS_LO2_8" , "value_ETGSPS_LO2_9" ,
+                                            "value_ETGSPS_LO2_10"))),
+         TMLAQ_sum_PU = rowSums(across(c("value_TMLAQ_1" , "value_TMLAQ_2" , "value_TMLAQ_3"))),
+         TMLAQ_sum_attitude = rowSums(across(c("value_TMLAQ_4" , "value_TMLAQ_5" , "value_TMLAQ_6")))
+         )
+
+sample2_cor_data <- sample2_cor_data %>%
+    mutate(across(starts_with(c("value_Prospech")), ~as.numeric(.)),
+           )
+
+correlation_tab2_ETGSPS <- corx::corx(as.matrix(select(sample2_cor_data, starts_with(c(
+  "value_gpu_best_most","value_gpu_worst_least","value_gpu_best_longest","value_gpu_worst_shortest", "value_frequency_of_use",
+  "ETGSPS_M_sum", "ETGSPS_LO_C_sum", "ETGSPS_LO_P_sum","ETGSPS_A_sum",
+  "FLCAS_sum",
+  "PSM_sum",
+  "TMLAQ_sum_PU",
+  "TMLAQ_sum_attitude",
+  "TDC_sum"
+  )))),
+                              triangle = "lower", 
+                              method = "spearman",
+                              describe = c(M = mean, SD = sd),
+                              stars = c(0.05, 0.01, 0.001)
+                              )$apa
+
+correlation_tab2_ETGSPS
+
+#The association between the frequency of gamification application use and the score obtained in the dimension of applicability will be significantly higher than the association between the frequency of gamification application use and the teachers’ digital competence of troubleshooting.
+# Williams' test (cocor)
+# value_frequency_of_use; TDC_sum (.33)
+# value_frequency_of_use; ETGSPS_A_sum (.89)
+# TDC_sum; ETGSPS_A_sum (.32)
+# dataset: sample2_data_wide_expro_gamification_use
+
+GPA_values_data <- GPA_values_data %>%
+   mutate(
+    across(tidyr::starts_with(c("value_ETGSPS_A1_")), ~dplyr::recode(., 
+                                                                       "1"= 5,
+                                                                       "2"= 4,
+                                                                       "3"= 3,
+                                                                       "4"= 2,
+                                                                       "5"= 1))
+    )
+
+GPA_values_data <- GPA_values_data %>% 
+  mutate(ETGSPS_A_sum = rowSums(across(c("value_ETGSPS_A1_1", "value_ETGSPS_A1_2", "value_ETGSPS_A1_3", "value_ETGSPS_A1_4", "value_ETGSPS_A1_5", "value_ETGSPS_A1_6", "value_ETGSPS_A1_7"))))
+
+
+cor_compare <- cocor.dep.groups.overlap(r.jk=+0.89, r.jh=+0.33, r.kh=+0.32, n=333, alternative="greater", alpha=0.05, conf.level=0.95, null.value=0)
+```
+
+```{r variable merges}
+sample2_data_wide_expro_gamification_use <- sample2_data_wide_expro_gamification_use %>%
+    mutate(across(starts_with(c("value_Year_of_teach", "value_Year_of_teach_eng","value_year_use_in_eng", "value_frequency_of_use")), ~as.numeric(.)),
+           )
+sample1_data_wide_expro_gamification_use <- sample1_data_wide_expro_gamification_use %>%
+    mutate(across(starts_with(c("value_Year_of_teach", "value_Year_of_teach_eng","value_year_use_in_eng", "value_frequency_of_use")), ~as.numeric(.)),
+           )
+retest_sample_data_week_comparison <- retest_sample_data_week_comparison %>%
+    mutate(across(starts_with(c("value_Year_of_teach.x", "value_Year_of_teach_eng.x","value_year_use_in_eng.x")), ~as.numeric(.)),
+           )
+retest_sample_data_month_comparison <- retest_sample_data_month_comparison %>%
+    mutate(across(starts_with(c("value_Year_of_teach.x", "value_Year_of_teach_eng.x","value_year_use_in_eng.x")), ~as.numeric(.)),
+           )
+
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(1)] <- 3
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(2)] <- 1
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(3)] <- 24
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(4)] <- 8
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(5)] <- 6
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(6)] <- 8
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(7)] <- 30
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(8)] <- 21
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(9)] <- 16
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(10)] <- 13
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(11)] <- 19
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(12)] <- 7
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(13)] <- 13
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(14)] <- 12
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(15)] <- 10
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(16)] <- 23
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(17)] <- 21
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(18)] <- 3
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(19)] <- 5
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(20)] <- 12
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(21)] <- 20
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(22)] <- 15
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(23)] <- 7
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(24)] <- 27
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(25)] <- 24
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(26)] <- 13
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(27)] <- 24
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(28)] <- 16
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(29)] <- 12
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(30)] <- 14
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(31)] <- 2
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(32)] <- 10
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(33)] <- 5
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(34)] <- 21
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(35)] <- 19
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(36)] <- 11
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(37)] <- 8
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(38)] <- 7
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(39)] <- 21
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(40)] <- 26
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(41)] <- 12
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(42)] <- 13
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(43)] <- 10
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(44)] <- 20
+sample1_data_wide_expro_gamification_use$value_Year_of_teach[c(45)] <- 28
+
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(1)] <- 3
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(2)] <- 1
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(3)] <- 24
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(4)] <- 8
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(5)] <- 6
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(6)] <- 8
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(7)] <- 26
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(8)] <- 19
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(9)] <- 16
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(10)] <- 13
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(11)] <- 15
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(12)] <- 7
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(13)] <- 13
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(14)] <- 12
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(15)] <- 10
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(16)] <- 21
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(17)] <- 21
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(18)] <- 3
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(19)] <- 5
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(20)] <- 12
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(21)] <- 20
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(22)] <- 15
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(23)] <- 7
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(24)] <- 27
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(25)] <- 24
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(26)] <- 13
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(27)] <- 20
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(28)] <- 16
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(29)] <- 12
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(30)] <- 11
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(31)] <- 2
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(32)] <- 10
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(33)] <- 4
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(34)] <- 19
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(35)] <- 14
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(36)] <- 7
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(37)] <- 8
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(38)] <- 5
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(39)] <- 17
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(40)] <- 18
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(41)] <- 7
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(42)] <- 10
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(43)] <- 10
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(44)] <- 20
+sample1_data_wide_expro_gamification_use$value_Year_of_teach_eng[c(45)] <- 28
+```
+
+```{r socio-demographic table}
+per.male_female.s1 = table(sample1_data_wide_expro_gamification_use$value_Gender)/length(sample1_data_wide_expro_gamification_use$value_Gender)
+per.male_female.s2 = table(sample2_data_wide_expro_gamification_use$value_Gender)/length(sample2_data_wide_expro_gamification_use$value_Gender)
+per.male_female.s3 = table(retest_sample_data_week_comparison$value_Gender.x)/length(retest_sample_data_week_comparison$value_Gender.x)
+per.male_female.s4 = table(retest_sample_data_month_comparison$value_Gender.x)/length(retest_sample_data_month_comparison$value_Gender.x)
+
+number.male_female.s1 = table(sample1_data_wide_expro_gamification_use$value_Gender)
+number.male_female.s2 = table(sample2_data_wide_expro_gamification_use$value_Gender)
+number.male_female.s3 = table(retest_sample_data_week_comparison$value_Gender.x)
+number.male_female.s4 = table(retest_sample_data_month_comparison$value_Gender.x)
+
+age.stats.s1 <- sample1_data_wide_expro_gamification_use %>%
+  select(value_Age) %>%
+  summarize(
+    mean = mean(value_Age),
+    sd = sd(value_Age),
+  )
+
+age.stats.s2 <- sample2_data_wide_expro_gamification_use %>%
+  select(value_Age) %>%
+  summarize(
+    mean = mean(value_Age),
+    sd = sd(value_Age),
+  )
+
+age.stats.s3 <- retest_sample_data_week_comparison %>%
+  select(value_Age.x) %>%
+  summarize(
+    mean = mean(value_Age.x),
+    sd = sd(value_Age.x),
+  )
+
+age.stats.s4 <- retest_sample_data_month_comparison %>%
+  select(value_Age.x) %>%
+  summarize(
+    mean = mean(value_Age.x),
+    sd = sd(value_Age.x),
+  )
+
+number.education.s1 = table(sample1_data_wide_expro_gamification_use$value_Education)
+number.education.s2 = table(sample2_data_wide_expro_gamification_use$value_Education)
+number.education.s3 = table(retest_sample_data_week_comparison$value_Education.x)
+number.education.s4 = table(retest_sample_data_month_comparison$value_Education.x)
+
+per.number.education.s1 = table(sample1_data_wide_expro_gamification_use$value_Education)/length(sample1_data_wide_expro_gamification_use$value_Education)
+per.number.education.s2 = table(sample2_data_wide_expro_gamification_use$value_Education)/length(sample2_data_wide_expro_gamification_use$value_Education)
+per.number.education.s3 = table(retest_sample_data_week_comparison$value_Education.x)/length(retest_sample_data_week_comparison$value_Education.x)
+per.number.education.s4 = table(retest_sample_data_month_comparison$value_Education.x)/length(retest_sample_data_month_comparison$value_Education.x)
+
+number.education_level.s1 = table(sample1_data_wide_expro_gamification_use$value_Education_level_teaching)
+number.education_level.s2 = table(sample2_data_wide_expro_gamification_use$value_Education_level_teaching)
+number.education_level.s3 = table(retest_sample_data_week_comparison$value_Education_level_teaching.x)
+number.education_level.s4 = table(retest_sample_data_month_comparison$value_Education_level_teaching.x)
+
+per.number.education_level.s1 = table(sample1_data_wide_expro_gamification_use$value_Education_level_teaching)/length(sample1_data_wide_expro_gamification_use$value_Education_level_teaching)
+per.number.education_level.s2 = table(sample2_data_wide_expro_gamification_use$value_Education_level_teaching)/length(sample2_data_wide_expro_gamification_use$value_Education_level_teaching)
+per.number.education_level.s3 = table(retest_sample_data_week_comparison$value_Education_level_teaching.x)/length(retest_sample_data_week_comparison$value_Education_level_teaching.x)
+per.number.education_level.s4 = table(retest_sample_data_month_comparison$value_Education_level_teaching.x)/length(retest_sample_data_month_comparison$value_Education_level_teaching.x)
+
+
+avg.stats.s1 <- sample1_data_wide_expro_gamification_use %>%
+  select(value_Year_of_teach, value_Year_of_teach_eng, value_year_use_in_eng) %>%
+  summarise(
+    mean_tpractice.s1 = mean(value_Year_of_teach),
+    mean_epractice.s1 = mean(value_Year_of_teach_eng),
+    mean_apppractice.s1 = mean(value_year_use_in_eng),
+    
+    sd_tpractice.s1 = sd(value_Year_of_teach),
+    sd_epractice.s1 = sd(value_Year_of_teach_eng),
+    sd_apppractice.s1 = sd(value_year_use_in_eng),
+  )
+
+avg.stats.s2 <- sample2_data_wide_expro_gamification_use %>%
+  select(value_Year_of_teach, value_Year_of_teach_eng, value_year_use_in_eng) %>%
+  summarise(
+    mean_tpractice.s2 = mean(value_Year_of_teach),
+    mean_epractice.s2 = mean(value_Year_of_teach_eng),
+    mean_apppractice.s2 = mean(value_year_use_in_eng),
+    
+    sd_tpractice.s2 = sd(value_Year_of_teach),
+    sd_epractice.s2 = sd(value_Year_of_teach_eng),
+    sd_apppractice.s2 = sd(value_year_use_in_eng),
+  )
+avg.stats.s3 <- retest_sample_data_week_comparison %>%
+  select(value_Year_of_teach.x, value_Year_of_teach_eng.x) %>%
+  summarise(
+    mean_tpractice.s3 = mean(value_Year_of_teach.x),
+    mean_epractice.s3 = mean(value_Year_of_teach_eng.x),
+    
+    sd_tpractice.s3 = sd(value_Year_of_teach.x),
+    sd_epractice.s3 = sd(value_Year_of_teach_eng.x),
+      )
+avg.stats.s4 <- retest_sample_data_month_comparison %>%
+  select(value_Year_of_teach.x, value_Year_of_teach_eng.x) %>%
+  summarise(
+    mean_tpractice.s4 = mean(value_Year_of_teach.x),
+    mean_epractice.s4 = mean(value_Year_of_teach_eng.x),
+    
+    sd_tpractice.s4 = sd(value_Year_of_teach.x),
+    sd_epractice.s4 = sd(value_Year_of_teach_eng.x),
+      )
+```
+
+```{r measures}
+FLCAS.rel.total.1=ufs::scaleStructure(select(starts_with("value_FLCAS_"), .data = sample2_data_wide_expro_gamification_use), digits = 2, poly = TRUE, samples = 5000)
+ FLCAS.rel.total.1.tab = paste0(
+   "",
+   round(FLCAS.rel.total.1$output$cronbach.alpha,digits=2),
+   "," 
+   ," 95% CI[",round(FLCAS.rel.total.1$intermediate$alpha$feldt$lower.ci$raw_alpha,digits=2),
+   "-",round(FLCAS.rel.total.1$intermediate$alpha$feldt$upper.ci$raw_alpha,digits=2),"]")
+ FLCAS.rel.omega.total.1.tab <- paste0(" and McDonald's ω: ",round(FLCAS.rel.total.1$output$omega.psych, digits=2))
+ FLCAS.rel.merged = paste0(FLCAS.rel.total.1.tab, FLCAS.rel.omega.total.1.tab)
+
+PSM.rel.total.1=ufs::scaleStructure(select(starts_with("value_PSM_"), .data = sample2_data_wide_expro_gamification_use), digits = 2, poly = FALSE, samples = 5000)
+ PSM.rel.total.1.tab = paste0(
+   "",
+   round(PSM.rel.total.1$output$cronbach.alpha,digits=2),
+   "," 
+   ," 95% CI[",round(PSM.rel.total.1$intermediate$alpha$feldt$lower.ci$raw_alpha,digits=2),
+   "-",round(PSM.rel.total.1$intermediate$alpha$feldt$upper.ci$raw_alpha,digits=2),"]")
+ PSM.rel.omega.total.1.tab <- paste0(" and McDonald's ω: ",round(PSM.rel.total.1$output$omega.psych, digits=2))
+ PSM.rel.merged = paste0(PSM.rel.total.1.tab, PSM.rel.omega.total.1.tab)
+ 
+ TDC.rel.total.1=ufs::scaleStructure(select(starts_with("value_TDC_"), .data = sample2_data_wide_expro_gamification_use), digits = 2, poly = TRUE, samples = 5000)
+ TDC.rel.total.1.tab = paste0(
+   "",
+   round(TDC.rel.total.1$output$cronbach.alpha,digits=2),
+   "," 
+   ," 95% CI[",round(TDC.rel.total.1$intermediate$alpha$feldt$lower.ci$raw_alpha,digits=2),
+   "-",round(TDC.rel.total.1$intermediate$alpha$feldt$upper.ci$raw_alpha,digits=2),"]")
+ TDC.rel.omega.total.1.tab <- paste0(" and McDonald's ω: ",round(TDC.rel.total.1$output$omega.psych, digits=2))
+ TDC.rel.merged = paste0(TDC.rel.total.1.tab, TDC.rel.omega.total.1.tab)
+ 
+ TMLAQ.rel.total.1=ufs::scaleStructure(select(starts_with("value_TMLAQ_"), .data = sample2_data_wide_expro_gamification_use), digits = 2, poly = FALSE, samples = 5000)
+ TMLAQ.rel.total.1.tab = paste0(
+   "",
+   round(TMLAQ.rel.total.1$output$cronbach.alpha,digits=2),
+   "," 
+   ," 95% CI[",round(TMLAQ.rel.total.1$intermediate$alpha$feldt$lower.ci$raw_alpha,digits=2),
+   "-",round(TMLAQ.rel.total.1$intermediate$alpha$feldt$upper.ci$raw_alpha,digits=2),"]")
+ TMLAQ.rel.omega.total.1.tab <- paste0(" and McDonald's ω: ",round(TMLAQ.rel.total.1$output$omega.psych, digits=2))
+ TMLAQ.rel.merged = paste0(TMLAQ.rel.total.1.tab, TMLAQ.rel.omega.total.1.tab)
+```

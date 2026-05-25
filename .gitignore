@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.swp
+
+# Local-only acquisition and full-text folders
+papers/
+_agents/
+output/doc/
+
+# Generated document exports
+*.docx

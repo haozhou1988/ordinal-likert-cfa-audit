@@ -1,0 +1,10 @@
+case_id,title,field,category_band,source,status,n_models,n_conventional_changes,n_strict_only_changes,n_scaled_unscaled_sensitive,case_pattern,caution
+C0004,"EFL teacher beliefs, PCK, and material use",teacher_education,five,Mendeley Data,rerun_completed,3,2,0,0,conventional_cutoff_sensitive,three separate submodel datasets from one article
+P0001,Students' concept of disability,teacher_education,five,OSF,rerun_completed,1,0,0,0,stable_pass,
+P0002,Academic Progress Goals Scale,higher_education,le4,OSF,rerun_completed,1,0,0,0,stable_pass,article text says 5-point; appendix/data show 3 AGPS categories
+P0003,English teachers' gamification satisfaction/perception,teacher_education,five,OSF,rerun_completed,1,1,0,0,conventional_cutoff_sensitive,public CSV reconstruction; ordered-WLSMV vcov near-zero warning
+P0004,Student teachers' beliefs regarding religion in schools,teacher_education,five,OSF,rerun_completed,4,0,2,2,strict_cutoff_sensitive,WLSMV scaled/unscaled RMSEA differs in some submodels
+P0005,Children's perceptions of teacher feedback,school_education,le4,OSF,rerun_completed,2,0,2,0,strict_cutoff_sensitive,CFA split sample from public validation dataset
+P0006,French Teacher Emotion Scale,teacher_education,mixed_5_and_le4,OSF,rerun_completed,2,1,1,1,conventional_cutoff_sensitive,Study 2 ordered-WLSMV vcov near-zero warning diagnosed
+P0008,CEMOR self-regulated learning questionnaire,school_education,five,OSF,rerun_completed,1,1,0,1,conventional_cutoff_sensitive,SPSS item groupings verified; Mplus syntax/output not public
+P0010,Executive functions scale for university students,educational_psychology_higher_education,five,Mendeley Data / Frontiers in Psychology,rerun_completed,1,0,1,0,strict_cutoff_sensitive,psychology journal but education-relevant university-student construct; EF19 in public data not used in the published 31-item CFA

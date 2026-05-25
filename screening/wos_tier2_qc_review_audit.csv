@@ -1,0 +1,26 @@
+formal_id,qc_decision,corrected_alignment,include_in_primary_cfa_fit,corrected_response_category_count,corrected_response_category_band,corrected_estimator,qc_note
+WOS0312,confirm_with_detail_correction,continuous_fixed,yes,5,five,not_reported,Five-point VLEQ; CFA/SEM in EQS; fixed NFI/NNFI/CFI/RMSEA thresholds; no ordinal/categorical estimator reported.
+WOS0167,confirm_with_detail_correction,continuous_fixed,yes,5,five,not_reported,Five response categories; Rasch-Andrich category analysis is separate from CFA; CFA estimator/software not reported; fixed fit indices reported.
+WOS0007,confirm_with_detail_correction,continuous_fixed,yes,6,ge6,not_reported,Authors explicitly state all items were treated as continuous; six-point scale functioning reported via Rasch; lavaan used but estimator not named.
+WOS0047,confirm_with_detail_correction,continuous_fixed,yes,5,five,not_reported,Five-point Likert e-LSS; CFA in AMOS; estimator not reported; fixed CFI/GFI/TLI/RMSEA interpretation.
+WOS0255,confirm_with_detail_correction,continuous_fixed,yes,5,five,not_reported,Five-point CCCS; CFA in AMOS; fixed conventional fit interpretation; no ordinal estimator reported.
+WOS0018,confirm_with_detail_correction,continuous_fixed,yes,5,five,MLR,Five-point SET scale; Mplus ESEM/CFA uses robust maximum likelihood and sandwich correction; fixed fit-decision logic.
+WOS0006,revise_exclude_from_primary_cfa_fit,not_applicable,no,5,five,not_applicable,"Focal validation uses PLS-SEM/SmartPLS measurement-model criteria such as AVE/CR/loadings/HTMT, not covariance-based CFA/SEM global fit cutoffs."
+WOS0124,confirm_with_detail_correction,continuous_fixed,yes,5,five,not_reported,Five-point visual Likert scale; CFA in AMOS; normality checked; fixed cutoffs used.
+WOS0168,confirm_with_detail_correction,continuous_fixed,yes,5,five,not_reported,Five-point GIIFTA scale; CFA with conventional fixed fit cutoffs; no ordinal estimator reported.
+WOS0319,confirm_with_detail_correction,continuous_fixed,yes,5,five,not_reported,Five-point ESMS-T; SPSS/AMOS; multivariate normality checked; fixed fit thresholds used.
+WOS0113,confirm_with_detail_correction,continuous_fixed,yes,4,le4,not_reported,Four-point SBS items; CFA in AMOS; fixed RMSEA/SRMR/TLI/GFI/CFI cutoffs; no ordinal estimator reported.
+WOS0294,confirm_with_detail_correction,continuous_fixed,yes,7,ge6,not_reported,Seven-step EE activity scale; CFA in JASP; data non-normal but ordinal/categorical estimator not reported; fixed cutoffs used.
+WOS0121,confirm_with_detail_correction,continuous_fixed,yes,6,ge6,not_reported,Six-point SaPS; CFA in AMOS with conventional fit indices; Rasch analysis reported separately.
+WOS0106,confirm_with_detail_correction,continuous_fixed,yes,7,ge6,not_reported,Seven-point Likert questions explicitly treated as continuous variables; hierarchical CFA in AMOS; fixed fit criteria.
+WOS0307,confirm_with_detail_correction,continuous_fixed,yes,5,five,not_reported,Five-point moral values items; CFA in AMOS; fixed standard fit indices used.
+WOS0081,confirm_with_detail_correction,continuous_fixed,yes,4,le4,ML,Four-category CALLAI; AMOS CFA uses maximum likelihood estimation; response-category Rasch checks are separate from CFA estimator.
+WOS0145,confirm_with_detail_correction,continuous_fixed,yes,5,five,not_reported,Five-point TESS; CFA fit reported with fixed CFI/TLI/RMSEA/SRMR thresholds; estimator not reported.
+WOS0327,confirm_with_detail_correction,continuous_fixed,yes,5,five,not_reported,Five-point flipped learning scale; CFA in LISREL; fixed goodness-of-fit table with acceptable/perfect limits.
+WOS0331,confirm_with_detail_correction,continuous_fixed,yes,5,five,not_reported,Article repeatedly describes a five-point Likert-type PITS despite a likely typo in score labels; SEM/CFA fit table uses fixed thresholds.
+WOS0213,confirm,continuous_fixed,yes,5,five,not_reported,Five-point SSSRQ; CFA in AMOS and separate Rasch RSM; no ordinal CFA estimator reported.
+WOS0077,revise_exclude_from_primary_cfa_fit,not_applicable,no,3,le4,ML,"Three-point TRSIPS; CFA/MLE mentioned, but no global fit indices or fit cutoff interpretation are reported, so it is not a fit-cutoff certification case."
+WOS0051,revise_alignment,ordinal_estimator_fixed_cutoff,yes,5,five,WLS_other,"Mplus CFA used weighted least-square estimation because multivariate normality was violated, then interpreted fixed Hu/Kline-style CFI/TLI/RMSEA/SRMR cutoffs."
+WOS0275,confirm_with_detail_correction,continuous_fixed,yes,5,five,ML,Five-point scale; AMOS maximum likelihood CFA; fixed conventional fit cutoffs.
+WOS0012,confirm_with_detail_correction,continuous_fixed,yes,6,ge6,ML,Six-category WMS items were converted to Rasch linearized measures before AMOS ML SEM; fixed continuous SEM fit cutoffs.
+WOS0083,confirm_with_detail_correction,continuous_fixed,yes,5,five,MLM,Ordinal five-point teacher ratings; maximum-likelihood fit indices adjusted with Satorra-Bentler statistic; fixed RMSEA/CFI cutoffs.

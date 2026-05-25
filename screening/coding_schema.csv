@@ -1,0 +1,35 @@
+variable,level,type,allowed_values,description
+article_id,article,string,,Unique audit identifier.
+citation,article,string,,Short citation or title.
+year,article,integer,,Publication year.
+journal,article,string,,Journal or source.
+field,article,categorical,"education; educational_psychology; school_psychology; higher_education; teacher_education; medical_education; other",Subfield used for eligibility and subgroup summaries.
+sample_context,article,string,,Students teachers schools universities or related sample.
+country_or_region,article,string,,Reported location if available.
+construct,article,string,,Target construct or scale.
+response_categories,article,string,,Number and labels of Likert or ordinal categories.
+response_category_count,article,integer,,Number of response categories for the focal indicators when recoverable.
+response_category_band,article,categorical,"le4; five; ge6; mixed_or_unclear",Operational stratum for continuous-approximation sensitivity: four or fewer categories; five categories; six or more categories; mixed/unclear.
+distribution_evidence,article,string,,Evidence on item distributions such as skewness kurtosis floor/ceiling effects threshold imbalance or normality checks.
+continuous_approximation_risk,model,categorical,"higher; conditional; lower; unclear; not_applicable",Risk that treating ordered responses as continuous is consequential. Higher for <=4 categories; conditional for 5 categories or severe imbalance; lower for >=6 categories when distributions are not severely asymmetric.
+continuous_treatment_justification,model,categorical,"yes; partial; no; unclear; not_applicable",Whether the article gives a defensible reason for continuous treatment given category count and distribution evidence.
+number_of_items,article,integer,,Number of items in the focal scale.
+model_type,model,categorical,"CFA; SEM_measurement; invariance; bifactor; second_order; ESEM; other",Confirmatory model type.
+software,model,categorical,"Mplus; lavaan; AMOS; LISREL; EQS; SmartPLS; Jamovi; R_other; SPSS_plugin; not_reported; other",Software used for CFA/SEM.
+estimator,model,categorical,"ML; MLR; MLM; WLSMV; DWLS; ULSMV; GLS; Bayesian; not_reported; other",Estimator or fitting method.
+estimator_reporting,model,categorical,"explicit; inferred_from_software; not_reported; unclear",Whether the estimator was directly reported or only inferred from software/defaults.
+estimator_evidence_text,model,string,,Short text or location supporting estimator coding.
+treated_as_ordinal,model,categorical,"yes; no; unclear",Whether Likert items were explicitly treated as ordered categorical.
+polychoric_used,model,categorical,"yes; no; unclear",Whether polychoric correlations or ordered thresholds were used.
+missing_data_method,model,string,,Missing data handling if reported.
+fit_indices_reported,model,string,,Reported indices such as chi-square CFI TLI RMSEA SRMR WRMR.
+cutoff_values,model,string,,Thresholds stated or implied.
+cutoff_source,model,string,,Hu and Bentler Kline Marsh conventional unspecified etc.
+ordinal_cutoff_justified,model,categorical,"yes; no; unclear; not_applicable",Whether cutoff interpretation is justified for ordinal indicators or estimator.
+cutoff_alignment,model,categorical,"continuous_fixed; ordinal_estimator_fixed_cutoff; ordinal_estimator_ordinal_cutoff; unclear_reporting; not_applicable",Alignment among response format, estimator, and cutoff interpretation.
+final_fit_judgment,model,categorical,"accepted; rejected; mixed; unclear",Author's judgment of model fit.
+data_available,article,categorical,"yes; no; upon_request; unclear",Whether raw item-level data are available.
+syntax_available,article,categorical,"yes; no; unclear",Whether model syntax is available.
+materials_available,article,categorical,"yes; no; unclear",Whether item wording/scale structure is available.
+eligible_for_reanalysis,article,categorical,"yes; maybe; no",Whether item-level reanalysis is feasible.
+notes,article,string,,Coder notes and uncertainty.

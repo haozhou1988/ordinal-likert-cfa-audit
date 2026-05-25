@@ -1,0 +1,2 @@
+export_id,database,index,date_searched,query_version,filters,result_count,records_exported,export_content,study_role,notes
+WOS_SSCI_ENGLISH_2026_05_24,Web of Science Core Collection,Social Sciences Citation Index,2026-05-24,Q1_wos_ssci_english,"2016-2025; Article; English",332,332,Full record metadata,formal_study1_sampling_frame,"Defines the Study 1 search frame and title/abstract screening denominator."

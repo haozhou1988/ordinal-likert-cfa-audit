@@ -1,0 +1,297 @@
+{
+  "data": {
+    "id": "s5rnm",
+    "type": "nodes",
+    "attributes": {
+      "title": "Validation of the Cognition and Emotion Regulation questionnaire",
+      "description": "This paper describes the development and initial validation of the Cognition and Emotion/Motivation Regulation (CEMOR) questionnaire, a task-specific questionnaire for upper elementary school students that measures self-regulated learning (SRL). Using a multistep procedure, 22 items were developed, divided over five theory-informed dimensions (Planning, Monitoring, Cognition Control, Emotion/Motivation Control, and Reflecting). Children from grades 3-6 (N = 547, 54.7% females) completed math tasks and the CEMOR. Confirmatory factor analyses indicated that the five proposed scales have adequate to good model fit, with factor loadings ranging from .54 to .83, and acceptable to good composite reliability (\u03c1 range = .75 - .85). To find further validity support, the SRL scales were correlated with students\u2019 performance on a math task, experienced emotions, and level of motivation during the task. Most correlations were statistically significant and in the expected direction. Hence, the CEMOR questionnaire shows promise as a new SRL instrument for elementary education.",
+      "category": "project",
+      "custom_citation": null,
+      "date_created": "2024-12-10T09:47:40.860711",
+      "date_modified": "2024-12-10T10:21:01.169518",
+      "registration": false,
+      "preprint": false,
+      "fork": false,
+      "collection": false,
+      "tags": [],
+      "access_requests_enabled": true,
+      "node_license": null,
+      "analytics_key": "",
+      "current_user_can_comment": false,
+      "current_user_permissions": [
+        "read"
+      ],
+      "current_user_is_contributor": false,
+      "current_user_is_contributor_or_group_member": false,
+      "wiki_enabled": true,
+      "public": true,
+      "subjects": []
+    },
+    "relationships": {
+      "children": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/children/",
+            "meta": {}
+          }
+        }
+      },
+      "collected_in": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/collections/",
+            "meta": {}
+          }
+        }
+      },
+      "comments": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/comments/?filter%5Btarget%5D=s5rnm",
+            "meta": {}
+          }
+        }
+      },
+      "contributors": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/contributors/",
+            "meta": {}
+          }
+        }
+      },
+      "bibliographic_contributors": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/bibliographic_contributors/",
+            "meta": {}
+          }
+        }
+      },
+      "implicit_contributors": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/implicit_contributors/",
+            "meta": {}
+          }
+        }
+      },
+      "files": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/files/",
+            "meta": {}
+          }
+        }
+      },
+      "settings": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/settings/",
+            "meta": {}
+          }
+        },
+        "data": {
+          "id": "s5rnm",
+          "type": "node-setting"
+        }
+      },
+      "wikis": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/wikis/",
+            "meta": {}
+          }
+        }
+      },
+      "forks": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/forks/",
+            "meta": {}
+          }
+        }
+      },
+      "node_links": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/node_links/",
+            "meta": {}
+          }
+        }
+      },
+      "linked_by_nodes": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/linked_by_nodes/",
+            "meta": {}
+          }
+        }
+      },
+      "linked_by_registrations": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/linked_by_registrations/",
+            "meta": {}
+          }
+        }
+      },
+      "identifiers": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/identifiers/",
+            "meta": {}
+          }
+        }
+      },
+      "affiliated_institutions": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/institutions/",
+            "meta": {}
+          },
+          "self": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/relationships/institutions/",
+            "meta": {}
+          }
+        }
+      },
+      "draft_registrations": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/draft_registrations/",
+            "meta": {}
+          }
+        }
+      },
+      "registrations": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/registrations/",
+            "meta": {}
+          }
+        }
+      },
+      "region": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/regions/de-1/",
+            "meta": {}
+          }
+        },
+        "data": {
+          "id": "de-1",
+          "type": "regions"
+        }
+      },
+      "root": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/",
+            "meta": {}
+          }
+        },
+        "data": {
+          "id": "s5rnm",
+          "type": "nodes"
+        }
+      },
+      "logs": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/logs/",
+            "meta": {}
+          }
+        }
+      },
+      "linked_nodes": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/linked_nodes/",
+            "meta": {}
+          },
+          "self": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/relationships/linked_nodes/",
+            "meta": {}
+          }
+        }
+      },
+      "linked_registrations": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/linked_registrations/",
+            "meta": {}
+          },
+          "self": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/relationships/linked_registrations/",
+            "meta": {}
+          }
+        }
+      },
+      "view_only_links": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/view_only_links/",
+            "meta": {}
+          }
+        }
+      },
+      "citation": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/citation/",
+            "meta": {}
+          }
+        },
+        "data": {
+          "id": "s5rnm",
+          "type": "citation"
+        }
+      },
+      "preprints": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/preprints/",
+            "meta": {}
+          }
+        }
+      },
+      "storage": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/storage/",
+            "meta": {}
+          }
+        },
+        "data": {
+          "id": "s5rnm",
+          "type": "node-storage"
+        }
+      },
+      "cedar_metadata_records": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/s5rnm/cedar_metadata_records/",
+            "meta": {}
+          }
+        }
+      },
+      "subjects_acceptable": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/subjects/",
+            "meta": {}
+          }
+        }
+      }
+    },
+    "links": {
+      "html": "https://osf.io/s5rnm/",
+      "self": "https://api.osf.io/v2/nodes/s5rnm/",
+      "iri": "https://osf.io/s5rnm"
+    }
+  },
+  "meta": {
+    "version": "2.0"
+  }
+}
